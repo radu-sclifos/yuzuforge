@@ -1,0 +1,111 @@
+{
+  "name": "After Rain",
+  "palette": {
+    "GR001": "GN002",
+    "BL010": "GN009",
+    "OG024": "GR001",
+    "OG010": "YW021",
+    "GN008": "GN009"
+  },
+  "overrides": {
+    "BGN001": {
+      "legend": "GR001"
+    },
+    "BGN002": {
+      "legend": "GR002"
+    },
+    "BGN003": {
+      "legend": "GR002"
+    },
+    "BGN004": {
+      "legend": "GR002"
+    },
+    "BGN005": {
+      "legend": "GR002"
+    },
+    "BGN006": {
+      "legend": "GR002"
+    },
+    "BGN007": {
+      "legend": "GR002"
+    },
+    "BGN008": {
+      "legend": "GR002"
+    },
+    "BGN009": {
+      "legend": "GR002"
+    },
+    "BGN010": {
+      "legend": "GR002"
+    },
+    "BGN011": {
+      "legend": "GR002"
+    },
+    "BGN012": {
+      "legend": "GR002"
+    },
+    "BGN013": {
+      "legend": "GR002"
+    },
+    "BGN014": {
+      "legend": "GR002"
+    },
+    "BGN028": {
+      "legend": "GR002"
+    },
+    "BGN029": {
+      "legend": "GR002"
+    },
+    "BGN030": {
+      "legend": "GR002"
+    },
+    "BGN044": {
+      "legend": "GR002"
+    },
+    "BGN045": {
+      "legend": "GR002"
+    },
+    "BGN057": {
+      "legend": "GR001"
+    },
+    "BGN058": {
+      "legend": "GR002"
+    },
+    "BGN059": {
+      "legend": "GR002"
+    },
+    "BGN070": {
+      "legend": "GR002"
+    },
+    "BGN071": {
+      "legend": "GR002"
+    },
+    "BGN072": {
+      "legend": "GR002"
+    },
+    "BGN073": {
+      "legend": "GR002"
+    },
+    "BGN074": {
+      "legend": "GR002"
+    },
+    "BGN075": {
+      "legend": "GR002"
+    },
+    "BGN077": {
+      "legend": "GR002"
+    },
+    "BGN078": {
+      "legend": "GR002"
+    },
+    "BGN079": {
+      "legend": "GR002"
+    },
+    "BGN080": {
+      "legend": "GR002"
+    },
+    "BGN081": {
+      "legend": "GR002"
+    }
+  }
+}

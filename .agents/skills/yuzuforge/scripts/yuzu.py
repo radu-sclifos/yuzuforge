@@ -5,6 +5,9 @@ import json
 import math
 from pathlib import Path
 
+from design_checks import find_swatches, inspect_layers, palette_report
+
+VERSION = "0.2.0"
 ASSETS = Path(__file__).resolve().parents[1] / "assets"
 
 
@@ -74,12 +77,40 @@ def check(obj, path, **rules):
         require(rule(obj.get(field)), f"{path}.{field}: missing or invalid {obj.get(field)!r}")
 
 
-def validate(data):
-    colors = {i["id"] for i in catalog("colors")}
+def check_recolor(data, base):
+    """Allow only keycap and layer colors, name and author to change."""
+    same_layout(data, base)
+
+    def normalized(design):
+        result = deepcopy(design)
+        result.pop("name")
+        result.pop("author")
+        result["layoutKeys"].sort(key=lambda key: key["id"])
+        for cap in result["keys"].values():
+            cap.pop("colorId")
+            for layer in cap["layers"]:
+                layer.pop("colorId")
+        return result
+
+    before, after = normalized(base), normalized(data)
+    for uid in before["keys"]:
+        require(before["keys"][uid] == after["keys"][uid], f"non-color change in $.keys.{uid}")
+    for field in sorted(before.keys() | after.keys()):
+        require(field in before and field in after and before[field] == after[field],
+                f"non-color change in $.{field}")
+
+
+def color_map():
+    return {i["id"]: i["hex"] for i in catalog("colors")}
+
+
+def validate(data, min_contrast=3.0):
+    require(number(min_contrast) and 1 <= min_contrast <= 21, "min-contrast must be between 1 and 21")
+    colors = color_map()
     profiles = {i["id"]: i for i in catalog("profiles")}
     labels = {i["labelId"] for i in catalog("labels")}
     sizes = catalog("sizes")
-    outlines = {(i["sizeId"], i["rowNumber"]) for i in catalog("outlines")}
+    outlines = {(i["sizeId"], i["rowNumber"]): i["top"] for i in catalog("outlines")}
     keyboards = {i["slug"] for i in catalog("layouts")} | {"customlayout"}
     warnings = []
 
@@ -142,8 +173,7 @@ def validate(data):
                 check(layer, p, textLabel=string, textSize=positive, textFontId=lambda v: type(v) is int)
             else:
                 check(layer, p, vectDef=string, vectViewbox=viewbox, vectScale=positive)
-            if layer["colorId"] == cap["colorId"]:
-                warnings.append(f"{p}: same color as keycap")
+    warnings.extend(inspect_layers(data, colors, outlines, sizes, min_contrast))
     return warnings
 
 
@@ -189,30 +219,56 @@ def generate(data, recipe):
 
 def main():
     parser = argparse.ArgumentParser()
+    parser.add_argument("--version", action="version", version=f"YuzuForge {VERSION}")
     commands = parser.add_subparsers(dest="action", required=True)
+    swatches = commands.add_parser("swatches", help="find five close catalog colors by RGB distance")
+    swatches.add_argument("hex", help="target RGB, e.g. C2CBB5")
+    swatches.add_argument("--on", help="background color ID for contrast filtering")
+    swatches.add_argument("--min-contrast", type=float, help="minimum contrast with --on (default 3)")
     val = commands.add_parser("validate")
     val.add_argument("file", type=Path)
     val.add_argument("--same-layout", type=Path, help="compare IDs, labels, sizes, rows and positions")
+    val.add_argument("--recolor-of", type=Path, help="allow only colors, name and author to change")
     gen = commands.add_parser("generate")
     gen.add_argument("recipe", type=Path)
     gen.add_argument("output", type=Path)
     gen.add_argument("--base", type=Path, default=ASSETS / "example.json")
+    for command in (val, gen):
+        command.add_argument("--min-contrast", type=float, default=3.0, help="preview threshold from 1 to 21 (default 3)")
+        command.add_argument("--strict", action="store_true", help="fail on warnings before writing output")
+        command.add_argument("--palette", action="store_true", help="show cap counts and layer contrast pairs")
     args = parser.parse_args()
     try:
+        if args.action == "swatches":
+            require(args.on is not None or args.min_contrast is None, "--min-contrast requires --on")
+            minimum = 3.0 if args.min_contrast is None else args.min_contrast
+            for distance, cid, rgb, ratio in find_swatches(args.hex, color_map(), args.on, minimum):
+                detail = f"  {ratio:.2f}:1 on {args.on}" if ratio is not None else ""
+                print(f"{cid} {rgb}  RGB distance {distance:.1f}{detail}")
+            return
         if args.action == "validate":
             data = read(args.file)
         else:
             data = read(args.base)
             validate(data)
             generate(data, read(args.recipe))
-        warnings = validate(data)
+        warnings = validate(data, args.min_contrast)
         if args.action == "validate" and args.same_layout:
             base = read(args.same_layout)
             validate(base)
             same_layout(data, base)
             print("OK: matching layout")
+        if args.action == "validate" and args.recolor_of:
+            base = read(args.recolor_of)
+            validate(base)
+            check_recolor(data, base)
+            print("OK: recolor only")
+        if args.palette:
+            for line in palette_report(data, color_map()):
+                print(line)
         for message in warnings:
             print("WARN", message)
+        require(not args.strict or not warnings, f"strict validation failed with {len(warnings)} warnings")
         if args.action == "generate":
             payload = json.dumps(data, ensure_ascii=False, indent=2, allow_nan=False).encode("utf-8")
             with args.output.open("xb") as out:

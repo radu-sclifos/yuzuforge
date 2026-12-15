@@ -29,6 +29,17 @@ Choose a new output filename on each run. Import the generated JSON in Playgroun
 
 Validation uses a local catalog snapshot and checks layout consistency, references, and layer structure. Review font rendering, contrast, and print suitability in Playground before ordering.
 
+## Art direction and validation in v0.2.0
+
+Follow the [art direction guide](.agents/skills/yuzuforge/art-direction.md) to turn a theme into a palette and the [validation guide](.agents/skills/yuzuforge/validation.md) to interpret warnings. [After Rain](examples/after-rain.json) is a color-only example with a [reproducible recipe](examples/after-rain.recipe.json). It has been checked locally. Playground import is still unverified.
+
+```sh
+python .agents/skills/yuzuforge/scripts/yuzu.py swatches FCF8ED --on GN009 --min-contrast 4.5
+python .agents/skills/yuzuforge/scripts/yuzu.py validate examples/after-rain.json --recolor-of .agents/skills/yuzuforge/assets/example.json --palette --min-contrast 4.5 --strict
+```
+
+By default, the CLI warns below 3:1 preview contrast and estimates layer fit and overlap on supported Cherry key tops. Use `--strict` to block output on warnings. The estimates cannot guarantee printed legibility.
+
 ## License
 
 The original YuzuForge code and documentation are available under the [MIT License](LICENSE). Keep the copyright and license notice with copies or substantial portions of the software.

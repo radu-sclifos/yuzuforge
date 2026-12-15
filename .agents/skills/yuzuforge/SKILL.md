@@ -1,12 +1,14 @@
 ---
 name: yuzuforge
 license: MIT
-description: Generate, edit, and validate Yuzu Keycaps JSON from reference layouts. Use for YUZU Playground colorways, legends, vector icons, and custom layout checks.
+description: Generate, edit, and validate Yuzu Keycaps JSON from reference layouts. Use for YUZU Playground art direction, color matching, legends, vector icons, layout and contrast checks.
 ---
 
 # YuzuForge
 
 Use Python 3.9+ with the standard library. Resolve scripts and assets relative to this skill. Save recipes and exports in the user's workspace, separate from bundled assets. Write code and documentation in English. Keep legends in the language requested for the design.
+
+For themes, palettes, or variants, follow the [art direction guide](art-direction.md). Select real catalog IDs with `python scripts/yuzu.py swatches FCF8ED --on GN009 --min-contrast 4.5`. For validation alone, skip design work.
 
 ## Choose a base
 
@@ -39,9 +41,11 @@ python scripts/yuzu.py validate laguna.json --same-layout assets/example.json
 
 Use a fresh output path. The generator refuses to overwrite files. For changes beyond the recipe format, edit a copy and keep IDs synchronized across `layoutKeys`, `keys`, and `keyTemplates`. Preserve unknown fields and existing font and template references. Avoid guessing IDs.
 
-Compare the result with the base. For fixed layouts, pass the actual base to `--same-layout` to check IDs, labels, sizes, rows, and coordinates regardless of array order. Review profile, templates, and visual changes separately. Deliver the complete importable JSON and identify the recipe separately for reproducibility.
+Compare the result with the base. For fixed layouts, pass the actual base to `--same-layout` to check IDs, labels, sizes, rows, and coordinates regardless of array order. For color-only requests use `--recolor-of BASE` to protect all non-color fields except name and author. Laguna also changes the Esc text, so use the layout check for that example. Deliver the complete importable JSON and identify the recipe separately for reproducibility.
 
 ## Interpret validation results
+
+Use `--palette` to inspect color counts and contrast. Read the [validation guide](validation.md) for threshold selection, fit and overlap estimates, and scope checks. Review warnings before delivery. Only use `--strict` when warnings must block output.
 
 Run `validate` without `--same-layout` for standalone checks. Exit code 1 indicates the first validation error. Code 0 permits warnings. Report the affected field and suggest a correction. Leave the original unchanged during validation.
 

@@ -1,0 +1,30 @@
+# Design checks
+
+Run commands relative to the installed skill directory. Use paths to the actual workspace files.
+
+```sh
+python scripts/yuzu.py validate design.json --palette --same-layout assets/example.json
+python scripts/yuzu.py validate recolor.json --recolor-of assets/example.json --min-contrast 4.5 --strict
+python scripts/yuzu.py generate recipe.json new.json --palette --strict
+```
+
+## Acceptance criteria
+
+- `--same-layout BASE` checks IDs, labels, sizes, rows, and positions. It permits graphic redesigns.
+- `--recolor-of BASE` also compares profile, templates, unknown fields, layer order, text, icons, and positioning. It allows only keycap and layer color IDs, design name, and author to differ. Both comparisons ignore physical key list ordering. Use the actual source export. Laguna changes Esc capitalization, so it passes the layout check and intentionally fails the recolor check.
+- `--palette` counts caps including blanks. It lists legend and background pairs from weakest to strongest with layer counts. A cap with several layers contributes several times.
+- `--min-contrast` accepts 1 through 21. The default 3 is a project review threshold. Try 4.5 for small lettering. Ratios use linearized sRGB relative luminance from catalog hex values, with 0.05 added to each luminance before division. Comparisons use unrounded values. Identical IDs always warn. Each layer is compared with the cap beneath it, ignoring overlaid artwork.
+- By default a valid design with warnings returns 0. `--strict` returns 1 for any warning and prevents generation from writing the file. Structural failures also return 1. CLI argument parsing errors return 2. Validation never rewrites the input.
+
+## Interpret warnings
+
+| Warning | Review | Possible adjustment |
+| --- | --- | --- |
+| CONTRAST | Text or icon may blend into the cap | Search swatches with the cap ID as background |
+| FIT | Estimated bounds exceed the top or placement cannot be modeled | Shorten, reposition, or resize the layer |
+| OVERLAP | Two estimated layer boxes intersect | Inspect both IDs and adjust spacing if unintended |
+| Missing outline | Surface dimensions unavailable for this size and row | Check the profile and inspect in Playground |
+
+Only the bundled Cherry top rectangles are modeled. Bounds use the left lock, horizontal alignment, and y offsets relative to the cap center. Text uses approximate character widths and line heights. The vector height estimate uses a percentage of one 19.05 mm unit. Simple absolute polygons can be split into subpaths. Other paths use the full viewbox. The check tolerates 0.4 mm of edge overrun and requires more than 0.35 mm of intersection on both axes to flag a collision. These are local noise tolerances, not manufacturing clearances.
+
+Missing outlines skip fit and collision checks for that key. Unsupported anchors and rotations may prevent estimates. Rounded corners, ISO cutouts, homing features, exact glyph shapes, SVG syntax, and printed contrast need visual inspection. A clean report cannot establish physical compatibility or import success.
