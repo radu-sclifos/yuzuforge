@@ -8,7 +8,7 @@ from pathlib import Path
 from compatibility import EXTRAS, add_extras
 from design_checks import find_swatches, inspect_layers, palette_report
 
-VERSION = "0.3.0"
+VERSION = "0.4.0-dev"
 PRESETS = (*EXTRAS, "universal-kit")
 MODES = ("exact-fit", "compatibility-kit")
 ASSETS = Path(__file__).resolve().parents[1] / "assets"
@@ -107,6 +107,7 @@ def check_recolor(data, base):
         return result
 
     before, after = normalized(base), normalized(data)
+    require(before["keys"].keys() == after["keys"].keys(), "non-color change in $.keys")
     for uid in before["keys"]:
         require(before["keys"][uid] == after["keys"][uid], f"non-color change in $.keys.{uid}")
     for field in sorted(before.keys() | after.keys()):
@@ -118,7 +119,20 @@ def color_map():
     return {i["id"]: i["hex"] for i in catalog("colors")}
 
 
-def validate(data, min_contrast=3.0):
+def check_localization(data):
+    languages = {item["id"] for item in catalog("languages")}
+    alphabets = catalog("sublegends")["layers"]
+    if "language" in data:
+        language = data["language"]
+        require(language is None or (string(language) and language in languages),
+                f"$.language: unknown language ID {language!r}")
+    layers = data.get("layers", [])
+    require(isinstance(layers, list), "$.layers: expected an array of sublegend IDs")
+    for index, value in enumerate(layers):
+        require(string(value) and value in alphabets, f"$.layers[{index}]: unknown sublegend ID {value!r}")
+
+
+def validate(data, min_contrast=3.0, *, playground=False):
     require(number(min_contrast) and 1 <= min_contrast <= 21, "min-contrast must be between 1 and 21")
     colors = color_map()
     profiles = {i["id"]: i for i in catalog("profiles")}
@@ -131,23 +145,33 @@ def validate(data, min_contrast=3.0):
     def color(v):
         return string(v) and v in colors
 
-    check(data, "$", name=string, author=lambda v: isinstance(v, str),
-          keyboard=string, printType=string, designUrl=string,
+    check(data, "$", printType=lambda v: v == "dyesub",
           keycapProfileId=lambda v: string(v) and v in profiles,
           layoutKeys=lambda v: isinstance(v, list) and v,
-          keys=lambda v: isinstance(v, dict), keyTemplates=lambda v: isinstance(v, dict))
+          keys=lambda v: isinstance(v, dict))
+    for field in ("name", "author", "keyboard", "language"):
+        require(field in data, f"$.{field}: required field missing")
+    for field in ("name", "author", "keyboard", "designUrl"):
+        value = data.get(field)
+        if playground and value is None:
+            continue
+        require(isinstance(value, str) if field == "author" else string(value),
+                f"$.{field}: missing or invalid string")
+    templates = data.get("keyTemplates", {} if playground else None)
+    require(isinstance(templates, dict), "$.keyTemplates: expected object")
     for field in ("mods", "extensions", "layers"):
-        require(isinstance(data.get(field), list), f"$.{field}: expected array")
-        if data[field]:
+        values = data.get(field, [] if playground else None)
+        require(isinstance(values, list) and all(string(v) for v in values),
+                f"$.{field}: expected array of strings")
+        if values and field != "layers":
             warnings.append(f"$.{field}: contents unchecked")
-    require("language" in data and (data["language"] is None or string(data["language"])),
-            "$.language: expected string or null")
+    check_localization(data)
     profile = data["keycapProfileId"]
     if not profiles[profile]["isAvailable"]:
         warnings.append(f"{profile}: unavailable in snapshot")
-    if data["keyboard"] not in keyboards:
+    if data["keyboard"] is not None and data["keyboard"] not in keyboards:
         warnings.append("unknown keyboard slug")
-    if (profile, data["printType"], data["designUrl"]) != ("cherry", "dyesub", "cherry-default"):
+    if profile != "cherry" or data.get("designUrl") not in (None, "cherry-default"):
         warnings.append("profile / printType / designUrl combination unverified")
     ids, layers, boxes = set(), set(), []
     display_rows = {}
@@ -175,20 +199,29 @@ def validate(data, min_contrast=3.0):
         if len(rows) > 1:
             detail = ", ".join(f"R{row} ({rows[row]})" for row in sorted(rows))
             warnings.append(f"ROW y={y}: mixed sculpted rows {detail}. Separate by y and preserve rowNumber.")
-    for field in ("keys", "keyTemplates"):
-        diff = ids ^ data[field].keys()
-        require(not diff, f"$.{field}: layout ID mismatch {sorted(diff)}")
-    for uid, template in data["keyTemplates"].items():
+    for field, mapping in (("keys", data["keys"]), ("keyTemplates", templates)):
+        diff = ids ^ mapping.keys()
+        if not playground:
+            require(not diff, f"$.{field}: layout ID mismatch {sorted(diff)}")
+        elif mapping.keys() - ids:
+            warnings.append(f"$.{field}: IDs outside layout {sorted(mapping.keys() - ids)}")
+    if playground and ids - data["keys"].keys():
+        warnings.append(f"DEFAULT: {len(ids - data['keys'].keys())} keys rely on Playground styling")
+    for uid, template in templates.items():
         require(string(template), f"$.keyTemplates.{uid}: expected template id")
     for uid, cap in data["keys"].items():
         path = f"$.keys.{uid}"
         check(cap, path, colorId=color, layers=lambda v: isinstance(v, list))
         for i, layer in enumerate(cap["layers"]):
             p = f"{path}.layers[{i}]"
-            check(layer, p, id=string, colorId=color, x=number, y=number)
-            lid = layer["id"]
-            require(lid not in layers, f"{p}.id: duplicate {lid}")
-            layers.add(lid)
+            check(layer, p, colorId=color)
+            for field, rule in (("id", string), ("x", number), ("y", number)):
+                if not playground or field in layer:
+                    require(rule(layer.get(field)), f"{p}.{field}: missing or invalid")
+            if "id" in layer:
+                lid = layer["id"]
+                require(lid not in layers, f"{p}.id: duplicate {lid}")
+                layers.add(lid)
             require(("textLabel" in layer) != ("vectDef" in layer), f"{p}: expected text or vector")
             if "textLabel" in layer:
                 check(layer, p, textLabel=string, textSize=positive, textFontId=lambda v: type(v) is int)
@@ -200,10 +233,14 @@ def validate(data, min_contrast=3.0):
 
 def generate(data, recipe):
     check(recipe, "recipe", name=string)
-    require(not set(recipe) - {"name", "author", "palette", "overrides"}, "unknown recipe fields")
+    require(not set(recipe) - {"name", "author", "language", "sublegends", "palette", "overrides"}, "unknown recipe fields")
     data["name"] = recipe["name"]
-    if "author" in recipe:
-        data["author"] = recipe["author"]
+    for field in ("author", "language"):
+        if field in recipe:
+            data[field] = recipe[field]
+    if "sublegends" in recipe:
+        data["layers"] = deepcopy(recipe["sublegends"])
+    check_localization(data)
     palette = recipe.get("palette", {})
     overrides = recipe.get("overrides", {})
     require(isinstance(palette, dict) and isinstance(overrides, dict), "expected palette and overrides objects")
@@ -248,6 +285,7 @@ def main():
     swatches.add_argument("--min-contrast", type=float, help="minimum contrast with --on (default 3)")
     val = commands.add_parser("validate")
     val.add_argument("file", type=Path)
+    val.add_argument("--playground", action="store_true", help="allow documented Playground defaults on import")
     val.add_argument("--same-layout", type=Path, help="compare IDs, labels, sizes, rows and positions")
     val.add_argument("--recolor-of", type=Path, help="allow only colors, name and author to change")
     gen = commands.add_parser("generate")
@@ -282,18 +320,19 @@ def main():
                 data = read(args.base or ASSETS / "example.json")
             validate(data)
             generate(data, read(args.recipe))
-        warnings = validate(data, args.min_contrast)
+        playground = args.action == "validate" and args.playground
+        warnings = validate(data, args.min_contrast, playground=playground)
         if args.action == "validate" and args.layout:
             same_layout(data, preset_design(args.layout, args.mode))
             print(f"OK: matching {args.layout} preset")
         if args.action == "validate" and args.same_layout:
             base = read(args.same_layout)
-            validate(base)
+            validate(base, playground=playground)
             same_layout(data, base)
             print("OK: matching layout")
         if args.action == "validate" and args.recolor_of:
             base = read(args.recolor_of)
-            validate(base)
+            validate(base, playground=playground)
             check_recolor(data, base)
             print("OK: recolor only")
         if args.palette:
@@ -306,7 +345,7 @@ def main():
             payload = json.dumps(data, ensure_ascii=False, indent=2, allow_nan=False).encode("utf-8")
             with args.output.open("xb") as out:
                 out.write(payload + b"\n")
-        print(f"OK: {len(data['keys'])} keys, {len(warnings)} warnings")
+        print(f"OK: {len(data['layoutKeys'])} keys, {len(warnings)} warnings")
     except (ValueError, OSError, RecursionError) as exc:
         parser.exit(1, f"ERROR: {exc}\n")
 

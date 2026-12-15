@@ -127,12 +127,15 @@ def inspect_layers(data, colors, outlines, sizes, minimum):
         yield "FIT: layer geometry unchecked outside the Cherry reference profile"
     for key in data["layoutKeys"]:
         uid, size = key["id"], key["sizeId"]
+        if uid not in data["keys"]:
+            continue
         cap = data["keys"][uid]
         bg = cap["colorId"]
         surface = outlines.get((size, key["rowNumber"]))
         previous = []
         for index, layer in enumerate(cap["layers"]):
-            path = f"$.keys.{uid}.layers[{index}] ({layer['id']})"
+            lid = layer.get("id", f"index {index}")
+            path = f"$.keys.{uid}.layers[{index}] ({lid})"
             fg = layer["colorId"]
             ratio = contrast(colors[fg], colors[bg])
             if fg == bg:
@@ -140,6 +143,9 @@ def inspect_layers(data, colors, outlines, sizes, minimum):
             elif ratio < minimum:
                 yield f"CONTRAST {path}: {fg} on {bg} is {ratio:.2f}:1, below {minimum:g}:1"
             if data["keycapProfileId"] != "cherry" or not surface:
+                continue
+            if "x" not in layer or "y" not in layer:
+                yield f"FIT {path}: position left to Playground, inspect manually"
                 continue
             if (layer.get("lockX") != "left" or layer.get("alignX", "center") not in
                     ("left", "center", "right") or layer.get("lockY") or layer.get("rotation")):
@@ -157,4 +163,4 @@ def inspect_layers(data, colors, outlines, sizes, minimum):
             for other, regions in previous:
                 if any(intersects(first, second) for first in boxes for second in regions):
                     yield f"OVERLAP {path}: estimated overlap with layer {other}, review spacing"
-            previous.append((layer["id"], boxes))
+            previous.append((lid, boxes))

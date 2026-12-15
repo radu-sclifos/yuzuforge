@@ -8,6 +8,15 @@ python scripts/yuzu.py validate recolor.json --recolor-of assets/example.json --
 python scripts/yuzu.py generate recipe.json new.json --palette --strict
 ```
 
+## Imported files and generated designs
+
+Use `validate design.json --playground` for public-format files that rely on editor defaults. This is a local compatibility check. It never submits the design. Keep the default complete checks for generation and for complete reference exports.
+
+- Both modes require a physical layout, a keys object, a known profile, dye sublimation, and the presence of name, author, keyboard and language. Both check [localization IDs](yuzu-reference.md) and explicit key designs.
+- Playground mode accepts null name, author or keyboard, absent or null designUrl, omitted mods/extensions/global layers, omitted or empty keyTemplates, partial keys, and missing layer IDs or positions. It warns about ignored IDs, missing key designs and unavailable placement estimates. The palette report covers explicitly supplied designs only.
+- Generation requires a complete base. For a partial input, preserve the original and obtain a fully populated export before promising an exact recolor of default artwork. Never silently replace absent keys with a different preset.
+- The validation mode and `--strict` are independent. Treat unknown language IDs as snapshot mismatches and check for catalog updates before claiming that Yuzu rejects them.
+
 ## Acceptance criteria
 
 - `--same-layout BASE` checks IDs, labels, sizes, rows, and positions. It permits graphic redesigns.

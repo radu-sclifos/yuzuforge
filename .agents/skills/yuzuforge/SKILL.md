@@ -1,7 +1,7 @@
 ---
 name: yuzuforge
 license: MIT
-description: Generate, edit, and validate Yuzu Keycaps JSON from reference layouts. Use for YUZU Playground art direction, color matching, legends, vector icons, ANSI 60%, 65%, 75%, TKL, 96%, 104/108, and compatibility kits, layout and contrast checks.
+description: Generate, edit, and validate Yuzu Keycaps JSON from reference layouts. Use for YUZU Playground art direction, color matching, language and sublegend IDs, vector icons, ANSI 60%, 65%, 75%, TKL, 96%, 104/108, and compatibility kits, layout and contrast checks.
 ---
 
 # YuzuForge
@@ -28,6 +28,8 @@ Use the CLI and a compact recipe. Read only the guide relevant to the requested 
 - Preserve text, icons, and positions for a recolor. For a full redesign with fixed geometry, see the [design guide](design.md) for typography, symbols, and vector layers.
 - Screenshots confirm that Laguna and Lido 76 rendered in Playground on the same 81-key Cherry layout with font 26. Use `--base assets/lido-76.json` for the second model. Other profiles and physical print quality remain unverified.
 - Treat legend language, symbol mapping, and ANSI/ISO geometry separately. Lido 76 uses some Italian legends with US punctuation. Clarify ambiguous requests that affect physical keys.
+
+For languages, sublegends, font or icon evidence, and catalog upgrades, consult the [Yuzu reference](yuzu-reference.md). Match IDs offline. Do not infer printed legends or font coverage from metadata alone.
 
 ## Generate a set
 
@@ -59,11 +61,11 @@ For presets, validate with `--layout` and the selected mode. For custom exports,
 
 Use `--palette` to inspect color counts and contrast. Read the [validation guide](validation.md) for threshold selection, fit and overlap estimates, and scope checks. Review warnings before delivery. Only use `--strict` when warnings must block output.
 
-Run `validate` without `--same-layout` for standalone checks. Exit code 1 indicates the first validation error. Code 0 permits warnings. Report the affected field and suggest a correction. Leave the original unchanged during validation.
+For external files relying on Yuzu defaults, use `validate FILE --playground`. Use the complete checks for generated exports. Exit code 1 indicates the first validation error. Code 0 permits warnings. Report the affected field and suggest a correction. Leave the original unchanged during validation.
 
 The checks reflect the observed Bigne format. The profiles, labels, and sizes catalogs in `assets/` supply local references. Label sizes are suggestions. Layout positions use key units. Layer coordinates can be negative. Geometry checks assume unrotated rectangles. Inspect ISO Enter intersections visually. A missing Cherry size and row pair in `outlines.json` produces a warning.
 
-Report local validation and actual Playground import separately. Font and template availability, vector paths, global mods, extensions, layers, and print quality are only partially checked or unverified.
+Report local validation and actual Playground import separately. Font and template availability, vector paths, global mods, extensions, sublegend rendering, and print quality are only partially checked or unverified.
 
 ## License
 

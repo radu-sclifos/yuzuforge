@@ -1,0 +1,5 @@
+{
+  "defaultLanguage": null,
+  "layers": ["cyrillic", "hangul", "hiragana", "katakana", "zhuyin", "cangjie", "arabic", "runic", "hebrew"],
+  "source": "https://yuzukeycaps.com/dev/json"
+}
