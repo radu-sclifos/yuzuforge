@@ -1,7 +1,7 @@
 ---
 name: yuzuforge
 license: MIT
-description: Generate, edit, and validate Yuzu Keycaps JSON from reference layouts. Use for YUZU Playground art direction, color matching, legends, vector icons, layout and contrast checks.
+description: Generate, edit, and validate Yuzu Keycaps JSON from reference layouts. Use for YUZU Playground art direction, color matching, legends, vector icons, ANSI 60%, 65%, 75%, TKL, 96%, 104/108, and compatibility kits, layout and contrast checks.
 ---
 
 # YuzuForge
@@ -10,9 +10,14 @@ Use Python 3.9+ with the standard library. Resolve scripts and assets relative t
 
 For themes, palettes, or variants, follow the [art direction guide](art-direction.md). Select real catalog IDs with `python scripts/yuzu.py swatches FCF8ED --on GN009 --min-contrast 4.5`. For validation alone, skip design work.
 
+## Keep generation lightweight
+
+Use the CLI and a compact recipe. Read only the guide relevant to the requested change. Query catalogs and layouts locally, returning only matching IDs, selected layers, counts, or warnings. Generate repeated overrides in code. Keep full JSON in files and link the export in chat. Skip local previews unless requested.
+
 ## Choose a base
 
-- Prefer the user's export. If no keyboard is specified, disclose the default choice of `assets/example.json` (Bigne, 81 keys, ANSI, Cherry, dye sublimation). A different keyboard requires key positions. The layouts catalog lists names and slugs, and the creations catalog contains metadata.
+- Prefer the user's export for a specific model. For a size request, map 60%, 65%, 75%, TKL, 96%, 104 and 108 to `--layout ansi-60`, `ansi-65`, `ansi-75`, `ansi-tkl`, `ansi-96`, `ansi-104` and `ansi-108` respectively. Read the [layout guide](layouts.md) for counts and physical assumptions. A percentage alone cannot guarantee model fit.
+- Use Exact Fit by default. For alternative caps add `--mode compatibility-kit`. Pass the same explicit layout and mode to validation. For sculpted spares, group each rowNumber on a separate y line. Resolve ROW warnings by moving spares, preserving their physical rowNumber. Report board and extra counts separately. Use `--layout universal-kit` for the fixed 144-piece kit. If no format is specified, disclose the 81-key Bigne default.
 - Preserve text, icons, and positions for a recolor. For a full redesign with fixed geometry, see the [design guide](design.md) for typography, symbols, and vector layers.
 - Screenshots confirm that Laguna and Lido 76 rendered in Playground on the same 81-key Cherry layout with font 26. Use `--base assets/lido-76.json` for the second model. Other profiles and physical print quality remain unverified.
 - Treat legend language, symbol mapping, and ANSI/ISO geometry separately. Lido 76 uses some Italian legends with US punctuation. Clarify ambiguous requests that affect physical keys.
@@ -41,7 +46,7 @@ python scripts/yuzu.py validate laguna.json --same-layout assets/example.json
 
 Use a fresh output path. The generator refuses to overwrite files. For changes beyond the recipe format, edit a copy and keep IDs synchronized across `layoutKeys`, `keys`, and `keyTemplates`. Preserve unknown fields and existing font and template references. Avoid guessing IDs.
 
-Compare the result with the base. For fixed layouts, pass the actual base to `--same-layout` to check IDs, labels, sizes, rows, and coordinates regardless of array order. For color-only requests use `--recolor-of BASE` to protect all non-color fields except name and author. Laguna also changes the Esc text, so use the layout check for that example. Deliver the complete importable JSON and identify the recipe separately for reproducibility.
+For presets, validate with `--layout` and the selected mode. For custom exports, use `--same-layout BASE`. For color-only changes use `--recolor-of BASE` to protect all non-color fields except name and author. For a compatibility kit, first generate the comparison base with a name-only recipe and the same layout and mode so both files include the same spares. Laguna also changes the Esc text, so use the layout check for that example. Deliver the complete importable JSON and identify the recipe separately for reproducibility.
 
 ## Interpret validation results
 

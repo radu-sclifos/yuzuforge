@@ -1,6 +1,6 @@
 # YuzuForge
 
-Create and validate custom [Yuzu Keycaps](https://yuzukeycaps.com/playground) designs with an agent or a Python CLI. The skill includes an 81-key Cherry ANSI layout, color and size catalogs, and two example designs tested in Playground.
+Create and validate custom [Yuzu Keycaps](https://yuzukeycaps.com/playground) designs with an agent or a Python CLI. The skill includes seven Cherry ANSI board presets, a 144-piece kit, color and size catalogs, and two example designs tested in Playground.
 
 ## Use with Codex
 
@@ -21,6 +21,37 @@ python -m unittest discover -s tests
 ```
 
 Choose a new output filename on each run. Import the generated JSON in Playground under **Export/Import JSON**. Recipe files are inputs to YuzuForge only.
+
+## Layouts and fit modes in v0.3.0
+
+| Size | Layout | Exact Fit | Compatibility Kit |
+| --- | --- | ---: | ---: |
+| 60% | `ansi-60` | 61 | 73 |
+| 65% | `ansi-65` | 68 | 82 |
+| 75% | `ansi-75` | 81 | 96 |
+| TKL | `ansi-tkl` | 87 | 99 |
+| 96% | `ansi-96` | 100 | 114 |
+| Full-size | `ansi-104` | 104 | 116 |
+| Extended | `ansi-108` | 108 | 120 |
+
+Exact Fit keeps only the selected board's keys. Compatibility Kit adds detached options such as alternate Shifts, Mac modifiers and row-specific navigation keys. The [universal kit](.agents/skills/yuzuforge/assets/layouts/universal-kit.json) is a separate 144-piece preset. See the [layout guide](.agents/skills/yuzuforge/layouts.md) for geometry, sizing, and limitations.
+
+Use the same 75% recipe for both modes. Keep these options with the recipe when sharing the design.
+
+```sh
+python .agents/skills/yuzuforge/scripts/yuzu.py generate examples/laguna.recipe.json board.json --layout ansi-75 --mode exact-fit
+python .agents/skills/yuzuforge/scripts/yuzu.py generate examples/laguna.recipe.json kit.json --layout ansi-75 --mode compatibility-kit
+python .agents/skills/yuzuforge/scripts/yuzu.py validate kit.json --layout ansi-75 --mode compatibility-kit --strict
+```
+
+Try [Night Ferry 108](examples/night-ferry-108.json) directly in Playground or regenerate it from its [recipe](examples/night-ferry-108.recipe.json).
+
+```sh
+python .agents/skills/yuzuforge/scripts/yuzu.py generate examples/night-ferry-108.recipe.json my-ferry.json --layout ansi-108 --strict --min-contrast 4.5
+python .agents/skills/yuzuforge/scripts/yuzu.py validate my-ferry.json --recolor-of .agents/skills/yuzuforge/assets/layouts/ansi-108.json --palette
+```
+
+The new presets and Night Ferry have been validated locally. Playground import remains unverified. Use either `--layout` or `--base`. Omitting both keeps the 81-key default. Maintainers can regenerate all eight preset files with `python tools/build_layouts.py`, which overwrites those preset files.
 
 ## Examples
 

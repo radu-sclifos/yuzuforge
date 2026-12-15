@@ -1,0 +1,130 @@
+{
+  "name": "Night Ferry",
+  "palette": {
+    "GR001": "BL023"
+  },
+  "overrides": {
+    "YF001": {
+      "cap": "YW021",
+      "legend": "GR001"
+    },
+    "YF006": {
+      "cap": "BL013",
+      "legend": "GR001"
+    },
+    "YF007": {
+      "cap": "BL013",
+      "legend": "GR001"
+    },
+    "YF008": {
+      "cap": "BL013",
+      "legend": "GR001"
+    },
+    "YF009": {
+      "cap": "BL013",
+      "legend": "GR001"
+    },
+    "YF034": {
+      "legend": "BL013"
+    },
+    "YF035": {
+      "legend": "BL013"
+    },
+    "YF036": {
+      "legend": "BL013"
+    },
+    "YF037": {
+      "legend": "BL013"
+    },
+    "YF055": {
+      "cap": "GR003",
+      "legend": "BL023"
+    },
+    "YF056": {
+      "cap": "GR003",
+      "legend": "BL023"
+    },
+    "YF057": {
+      "cap": "GR003",
+      "legend": "BL023"
+    },
+    "YF058": {
+      "legend": "BL013"
+    },
+    "YF071": {
+      "cap": "YW021",
+      "legend": "GR001"
+    },
+    "YF072": {
+      "cap": "GR003",
+      "legend": "BL023"
+    },
+    "YF073": {
+      "cap": "GR003",
+      "legend": "BL023"
+    },
+    "YF074": {
+      "cap": "GR003",
+      "legend": "BL023"
+    },
+    "YF087": {
+      "cap": "BL013",
+      "legend": "GR001"
+    },
+    "YF088": {
+      "cap": "GR003",
+      "legend": "BL023"
+    },
+    "YF089": {
+      "cap": "GR003",
+      "legend": "BL023"
+    },
+    "YF090": {
+      "cap": "GR003",
+      "legend": "BL023"
+    },
+    "YF091": {
+      "cap": "YW021",
+      "legend": "GR001"
+    },
+    "YF095": {
+      "cap": "BL023"
+    },
+    "YF100": {
+      "cap": "BL013",
+      "legend": "GR001"
+    },
+    "YF101": {
+      "cap": "BL013",
+      "legend": "GR001"
+    },
+    "YF102": {
+      "cap": "BL013",
+      "legend": "GR001"
+    },
+    "YF103": {
+      "cap": "GR003",
+      "legend": "BL023"
+    },
+    "YF104": {
+      "cap": "GR003",
+      "legend": "BL023"
+    },
+    "YF105": {
+      "cap": "BL013",
+      "legend": "GR001"
+    },
+    "YF106": {
+      "cap": "BL013",
+      "legend": "GR001"
+    },
+    "YF107": {
+      "cap": "BL013",
+      "legend": "GR001"
+    },
+    "YF108": {
+      "cap": "BL013",
+      "legend": "GR001"
+    }
+  }
+}

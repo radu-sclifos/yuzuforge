@@ -5,9 +5,12 @@ import json
 import math
 from pathlib import Path
 
+from compatibility import EXTRAS, add_extras
 from design_checks import find_swatches, inspect_layers, palette_report
 
-VERSION = "0.2.0"
+VERSION = "0.3.0"
+PRESETS = (*EXTRAS, "universal-kit")
+MODES = ("exact-fit", "compatibility-kit")
 ASSETS = Path(__file__).resolve().parents[1] / "assets"
 
 
@@ -37,6 +40,17 @@ def read(path):
 
 def catalog(name):
     return read(ASSETS / (name + ".json"))
+
+
+def preset_design(layout, mode=None):
+    require(layout in PRESETS, f"unknown layout: {layout}")
+    require(mode is None or mode in MODES, f"unknown mode: {mode}")
+    if layout == "universal-kit":
+        require(mode != "exact-fit", "universal-kit includes extras; use ansi-108 for exact fit")
+    data = catalog(f"layouts/{layout}")
+    if mode == "compatibility-kit" and layout != "universal-kit":
+        add_extras(data, layout, catalog("layouts/universal-kit"), catalog("sizes"))
+    return data
 
 
 def string(x):
@@ -136,6 +150,7 @@ def validate(data, min_contrast=3.0):
     if (profile, data["printType"], data["designUrl"]) != ("cherry", "dyesub", "cherry-default"):
         warnings.append("profile / printType / designUrl combination unverified")
     ids, layers, boxes = set(), set(), []
+    display_rows = {}
     for index, key in enumerate(data["layoutKeys"]):
         path = f"$.layoutKeys[{index}]"
         check(key, path, id=string, labelId=lambda v: string(v) and v in labels,
@@ -147,6 +162,8 @@ def validate(data, min_contrast=3.0):
         if profile == "cherry" and (size, row) not in outlines:
             warnings.append(f"{path}: no outline for {size} row {row}")
         x, y = key["x"], key["y"]
+        if profiles[profile]["isSculpted"]:
+            display_rows.setdefault(y, {}).setdefault(row, uid)
         right, bottom = x + sizes[size]["width"], y + sizes[size]["height"]
         for other, left, top, r, b, shape in boxes:
             if min(right, r) - max(x, left) > 1e-8 and min(bottom, b) - max(y, top) > 1e-8:
@@ -154,6 +171,10 @@ def validate(data, min_contrast=3.0):
                 require("enter" in (shape, size), message)
                 warnings.append(message)
         boxes.append((uid, x, y, right, bottom, size))
+    for y, rows in display_rows.items():
+        if len(rows) > 1:
+            detail = ", ".join(f"R{row} ({rows[row]})" for row in sorted(rows))
+            warnings.append(f"ROW y={y}: mixed sculpted rows {detail}. Separate by y and preserve rowNumber.")
     for field in ("keys", "keyTemplates"):
         diff = ids ^ data[field].keys()
         require(not diff, f"$.{field}: layout ID mismatch {sorted(diff)}")
@@ -232,8 +253,12 @@ def main():
     gen = commands.add_parser("generate")
     gen.add_argument("recipe", type=Path)
     gen.add_argument("output", type=Path)
-    gen.add_argument("--base", type=Path, default=ASSETS / "example.json")
+    source = gen.add_mutually_exclusive_group()
+    source.add_argument("--base", type=Path)
+    source.add_argument("--layout", choices=PRESETS, help="use a bundled ANSI layout or universal kit")
+    val.add_argument("--layout", choices=PRESETS, help="verify against a bundled preset")
     for command in (val, gen):
+        command.add_argument("--mode", choices=MODES, help="exact board or board with detached alternatives")
         command.add_argument("--min-contrast", type=float, default=3.0, help="preview threshold from 1 to 21 (default 3)")
         command.add_argument("--strict", action="store_true", help="fail on warnings before writing output")
         command.add_argument("--palette", action="store_true", help="show cap counts and layer contrast pairs")
@@ -248,11 +273,19 @@ def main():
             return
         if args.action == "validate":
             data = read(args.file)
+            require(args.layout or not args.mode, "validate --mode requires --layout")
         else:
-            data = read(args.base)
+            if args.layout or args.mode == "compatibility-kit":
+                require(not args.base, "compatibility-kit needs a preset; use --layout instead of --base")
+                data = preset_design(args.layout or "ansi-75", args.mode)
+            else:
+                data = read(args.base or ASSETS / "example.json")
             validate(data)
             generate(data, read(args.recipe))
         warnings = validate(data, args.min_contrast)
+        if args.action == "validate" and args.layout:
+            same_layout(data, preset_design(args.layout, args.mode))
+            print(f"OK: matching {args.layout} preset")
         if args.action == "validate" and args.same_layout:
             base = read(args.same_layout)
             validate(base)

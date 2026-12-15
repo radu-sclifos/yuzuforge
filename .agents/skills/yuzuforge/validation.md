@@ -20,6 +20,7 @@ python scripts/yuzu.py generate recipe.json new.json --palette --strict
 
 | Warning | Review | Possible adjustment |
 | --- | --- | --- |
+| ROW | Different sculpted profiles share the same starting y coordinate | Separate the display rows while preserving each physical rowNumber |
 | CONTRAST | Text or icon may blend into the cap | Search swatches with the cap ID as background |
 | FIT | Estimated bounds exceed the top or placement cannot be modeled | Shorten, reposition, or resize the layer |
 | OVERLAP | Two estimated layer boxes intersect | Inspect both IDs and adjust spacing if unintended |
