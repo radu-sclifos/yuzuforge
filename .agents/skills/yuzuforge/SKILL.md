@@ -10,6 +10,13 @@ Use Python 3.9+ with the standard library. Resolve scripts and assets relative t
 
 For themes, palettes, or variants, follow the [art direction guide](art-direction.md). Select real catalog IDs with `python scripts/yuzu.py swatches FCF8ED --on GN009 --min-contrast 4.5`. For validation alone, skip design work.
 
+## Work through conversation
+
+- Accept natural language. Infer the preset, mode, colors, and edits from the request and previous turns. Ask only for details that materially affect the result and cannot be inferred. Use familiar key names and sizes in questions.
+- Run the bundled Python tools yourself. Create the recipe, generate the export, check the result, and fix errors you introduced before delivery. Keep commands, flags, logs, and recipe syntax out of normal replies unless requested. If execution is unavailable, state which checks remain unverified.
+- For follow-ups, start from the latest accepted design or its recipe with the same base. Preserve unrelated choices and compare the changed keys against the request. Save revisions separately.
+- Lead with a link to the importable design JSON. Briefly summarize the result, significant assumptions, and any warnings in the user's language. Mention Playground's **Export/Import JSON** for the first handoff. Keep the recipe available for revisions. For validation-only requests, explain findings without changing the file.
+
 ## Keep generation lightweight
 
 Use the CLI and a compact recipe. Read only the guide relevant to the requested change. Query catalogs and layouts locally, returning only matching IDs, selected layers, counts, or warnings. Generate repeated overrides in code. Keep full JSON in files and link the export in chat. Skip local previews unless requested.
@@ -46,7 +53,7 @@ python scripts/yuzu.py validate laguna.json --same-layout assets/example.json
 
 Use a fresh output path. The generator refuses to overwrite files. For changes beyond the recipe format, edit a copy and keep IDs synchronized across `layoutKeys`, `keys`, and `keyTemplates`. Preserve unknown fields and existing font and template references. Avoid guessing IDs.
 
-For presets, validate with `--layout` and the selected mode. For custom exports, use `--same-layout BASE`. For color-only changes use `--recolor-of BASE` to protect all non-color fields except name and author. For a compatibility kit, first generate the comparison base with a name-only recipe and the same layout and mode so both files include the same spares. Laguna also changes the Esc text, so use the layout check for that example. Deliver the complete importable JSON and identify the recipe separately for reproducibility.
+For presets, validate with `--layout` and the selected mode. For custom exports, use `--same-layout BASE`. For color-only changes use `--recolor-of BASE` to protect all non-color fields except name and author. For a compatibility kit, first generate the comparison base with a name-only recipe and the same layout and mode so both files include the same spares. Laguna also changes the Esc text, so use the layout check for that example. Keep the base, layout and mode with the recipe for reproducibility.
 
 ## Interpret validation results
 

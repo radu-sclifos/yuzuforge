@@ -5,88 +5,63 @@
 <h1 align="center">YuzuForge</h1>
 
 <p align="center">
-  An agent skill and Python CLI for designing and validating custom <a href="https://yuzukeycaps.com/playground">Yuzu Keycaps</a> sets.
+  Describe your keyboard in chat. Get a custom set to import into <a href="https://yuzukeycaps.com/playground">Yuzu Keycaps</a>.
 </p>
 
 I built YuzuForge for my Athena75. Every keycap set I found was *almost* right. There was always one little thing I'd change, so I decided to design my own.
 
 It turns out I'm better at describing the keyboard I want than designing it by hand in the Yuzu Playground. With YuzuForge, I can describe a theme to an agent, import the JSON it generates, and tweak the details until the set feels right.
 
-## Design your first set
+## Design your first set in chat
 
-Clone this repository, open its root in Codex, and try this prompt in a new session. The [skill](.agents/skills/yuzuforge/SKILL.md) runs locally with Python 3.9 or later.
+Open this repository in Codex and start a new chat. Tell the agent what you want your keyboard to look like. A mood, a few colors, or a favorite set is enough to get started.
 
-> Use $yuzuforge to design a 75% ANSI set in navy and ivory with coral accents on Esc and Enter. Keep the existing legends, use Exact Fit, and validate the export.
+> **You** · Use $yuzuforge to design a 75% keyboard inspired by a lagoon at night. Give it dark keys with light blue lettering and make Esc stand out.
+>
+> **YuzuForge** · I used the 81-key ANSI layout with slate blue modifiers and a light blue Esc. [Download Laguna](examples/laguna.json) and open **Export/Import JSON** in the [Yuzu Playground](https://yuzukeycaps.com/playground).
 
-The agent selects a layout, matches your colors to the bundled Yuzu catalog, and writes a recipe. The Python CLI applies the recipe and checks the resulting design for missing keys, layout changes, and potential readability issues.
+Keep refining the design in the same conversation.
 
-You get two files. Here's how to try the included Laguna design.
+> **You** · I like the blue. Make Enter match Esc and leave everything else alone.
 
-1. **Import the design.** Open [`laguna.json`](examples/laguna.json) and load its contents through **Export/Import JSON** in the [Yuzu Playground](https://yuzukeycaps.com/playground). Check the layout and legends before ordering.
-2. **Keep the recipe.** [`laguna.recipe.json`](examples/laguna.recipe.json) records the changes to the base design. Ask the agent to change just the Esc color and regenerate the set from the same base.
+The agent handles color matching, file generation, and validation. It saves a recipe alongside the design so you can ask for another variation later. **Only the design JSON goes into Playground.** Check the fit and lettering there before ordering.
 
-For another agent, copy the entire `yuzuforge` skill directory into its skills folder or point it to the included `SKILL.md`. Keep the scripts and assets together.
+## What else can I ask?
 
-## Run locally
+- “Here's my Yuzu export. Keep the layout and icons, but give it a warmer palette.”
+- “Add spare keys for my 75% board, including Mac modifiers. How many extra caps will I get?”
+- “Check this design for hard-to-read legends and overlapping icons. Leave the file unchanged.”
 
-Use Python 3.9 or later from the repository root. No third-party packages are required.
+If you know your exact keyboard layout, attach its Yuzu export. Two boards sold as 75% can have different Shift keys or bottom rows.
 
-```sh
-python .agents/skills/yuzuforge/scripts/yuzu.py generate examples/laguna.recipe.json my-laguna.json
-python .agents/skills/yuzuforge/scripts/yuzu.py validate my-laguna.json --same-layout .agents/skills/yuzuforge/assets/example.json
-python -m unittest discover -s tests
-```
+## Agent setup
 
-Choose a new output filename on each run. Import the generated JSON in Playground under **Export/Import JSON**. Recipe files are inputs to YuzuForge only.
+Codex can use the [project skill](.agents/skills/yuzuforge/SKILL.md) when you open the repository root. For another compatible agent, copy the entire `.agents/skills/yuzuforge` folder into its skills directory or point it to the included `SKILL.md`.
 
-## Layouts and fit modes in v0.3.0
+The agent needs local file access and Python 3.9 or later to run the bundled tools. No extra packages or manual terminal commands are needed.
 
-| Size | Layout | Exact Fit | Compatibility Kit |
-| --- | --- | ---: | ---: |
-| 60% | `ansi-60` | 61 | 73 |
-| 65% | `ansi-65` | 68 | 82 |
-| 75% | `ansi-75` | 81 | 96 |
-| TKL | `ansi-tkl` | 87 | 99 |
-| 96% | `ansi-96` | 100 | 114 |
-| Full-size | `ansi-104` | 104 | 116 |
-| Extended | `ansi-108` | 108 | 120 |
+## How many keycaps will I get?
 
-Exact Fit keeps only the selected board's keys. Compatibility Kit adds detached options such as alternate Shifts, Mac modifiers and row-specific navigation keys. The [universal kit](.agents/skills/yuzuforge/assets/layouts/universal-kit.json) is a separate 144-piece preset. See the [layout guide](.agents/skills/yuzuforge/layouts.md) for geometry, sizing, and limitations.
+| Size | Exact Fit | Compatibility Kit |
+| --- | ---: | ---: |
+| 60% | 61 | 73 |
+| 65% | 68 | 82 |
+| 75% | 81 | 96 |
+| TKL | 87 | 99 |
+| 96% | 100 | 114 |
+| Full-size | 104 | 116 |
+| Extended | 108 | 120 |
 
-Use the same 75% recipe for both modes. Keep these options with the recipe when sharing the design.
+By default, **Exact Fit** includes only the keys in the selected layout. **Compatibility Kit** adds spare caps such as alternate Shifts, Mac modifiers and row-specific navigation keys. The [universal kit](.agents/skills/yuzuforge/assets/layouts/universal-kit.json) is a separate 144-piece preset. You can ask for either option in plain language.
 
-```sh
-python .agents/skills/yuzuforge/scripts/yuzu.py generate examples/laguna.recipe.json board.json --layout ansi-75 --mode exact-fit
-python .agents/skills/yuzuforge/scripts/yuzu.py generate examples/laguna.recipe.json kit.json --layout ansi-75 --mode compatibility-kit
-python .agents/skills/yuzuforge/scripts/yuzu.py validate kit.json --layout ansi-75 --mode compatibility-kit --strict
-```
+## Sets to try in Playground
 
-Try [Night Ferry 108](examples/night-ferry-108.json) directly in Playground or regenerate it from its [recipe](examples/night-ferry-108.recipe.json).
+- [Laguna](examples/laguna.json) pairs light blue legends with a dark 75% layout.
+- [Lido 76](examples/lido-76.json) features lowercase letters, sailboats, and a sunset on the spacebar.
+- [After Rain](examples/after-rain.json) uses sage, deep teal, and amber accents.
+- [Night Ferry](examples/night-ferry-108.json) adds a dedicated numpad and four macro keys to a navy and ivory design.
 
-```sh
-python .agents/skills/yuzuforge/scripts/yuzu.py generate examples/night-ferry-108.recipe.json my-ferry.json --layout ansi-108 --strict --min-contrast 4.5
-python .agents/skills/yuzuforge/scripts/yuzu.py validate my-ferry.json --recolor-of .agents/skills/yuzuforge/assets/layouts/ansi-108.json --palette
-```
-
-The new presets and Night Ferry have been validated locally. Playground import remains unverified. Use either `--layout` or `--base`. Omitting both keeps the 81-key default. Maintainers can regenerate all eight preset files with `python tools/build_layouts.py`, which overwrites those preset files.
-
-## Examples
-
-- [Laguna](examples/laguna.json) changes colors and the Esc legend. See its [recipe](examples/laguna.recipe.json).
-- [Lido 76](examples/lido-76.json) replaces the graphics with centered lettering and custom vector icons. See its [recipe](examples/lido-76.recipe.json) and the [design guide](.agents/skills/yuzuforge/design.md).
-
-Validation uses a local catalog snapshot and checks layout consistency, references, and layer structure. Review font rendering, contrast, and print suitability in Playground before ordering.
-
-## Art direction and validation in v0.2.0
-
-Follow the [art direction guide](.agents/skills/yuzuforge/art-direction.md) to turn a theme into a palette and the [validation guide](.agents/skills/yuzuforge/validation.md) to interpret warnings. [After Rain](examples/after-rain.json) is a color-only example with a [reproducible recipe](examples/after-rain.recipe.json). It has been checked locally. Playground import is still unverified.
-
-```sh
-python .agents/skills/yuzuforge/scripts/yuzu.py swatches FCF8ED --on GN009 --min-contrast 4.5
-python .agents/skills/yuzuforge/scripts/yuzu.py validate examples/after-rain.json --recolor-of .agents/skills/yuzuforge/assets/example.json --palette --min-contrast 4.5 --strict
-```
-
-By default, the CLI warns below 3:1 preview contrast and estimates layer fit and overlap on supported Cherry key tops. Use `--strict` to block output on warnings. The estimates cannot guarantee printed legibility.
+Laguna and Lido 76 have been imported into Playground. After Rain and Night Ferry have passed local validation. The agent estimates contrast and spacing from the bundled catalogs. Actual print colors and fit can vary.
 
 ## License
 
