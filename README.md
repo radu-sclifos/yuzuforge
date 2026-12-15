@@ -1,12 +1,29 @@
-# YuzuForge
+<p align="center">
+  <img src="docs/assets/yuzuforge.png" width="128" height="128" alt="An ivory keycap with a golden yuzu and a green leaf">
+</p>
 
-Create and validate custom [Yuzu Keycaps](https://yuzukeycaps.com/playground) designs with an agent or a Python CLI. The skill includes seven Cherry ANSI board presets, a 144-piece kit, color and size catalogs, and two example designs tested in Playground.
+<h1 align="center">YuzuForge</h1>
 
-## Use with Codex
+<p align="center">
+  An agent skill and Python CLI for designing and validating custom <a href="https://yuzukeycaps.com/playground">Yuzu Keycaps</a> sets.
+</p>
 
-Clone this repository and open its root in Codex. The local skill lives in [`.agents/skills/yuzuforge`](.agents/skills/yuzuforge/SKILL.md). Try this prompt in a new session.
+I built YuzuForge for my Athena75. Every keycap set I found was *almost* right. There was always one little thing I'd change, so I decided to design my own.
 
-> Use $yuzuforge to create a navy and ivory set with coral accents. Keep the 81-key layout and validate the export.
+It turns out I'm better at describing the keyboard I want than designing it by hand in the Yuzu Playground. With YuzuForge, I can describe a theme to an agent, import the JSON it generates, and tweak the details until the set feels right.
+
+## Design your first set
+
+Clone this repository, open its root in Codex, and try this prompt in a new session. The [skill](.agents/skills/yuzuforge/SKILL.md) runs locally with Python 3.9 or later.
+
+> Use $yuzuforge to design a 75% ANSI set in navy and ivory with coral accents on Esc and Enter. Keep the existing legends, use Exact Fit, and validate the export.
+
+The agent selects a layout, matches your colors to the bundled Yuzu catalog, and writes a recipe. The Python CLI applies the recipe and checks the resulting design for missing keys, layout changes, and potential readability issues.
+
+You get two files. Here's how to try the included Laguna design.
+
+1. **Import the design.** Open [`laguna.json`](examples/laguna.json) and load its contents through **Export/Import JSON** in the [Yuzu Playground](https://yuzukeycaps.com/playground). Check the layout and legends before ordering.
+2. **Keep the recipe.** [`laguna.recipe.json`](examples/laguna.recipe.json) records the changes to the base design. Ask the agent to change just the Esc color and regenerate the set from the same base.
 
 For another agent, copy the entire `yuzuforge` skill directory into its skills folder or point it to the included `SKILL.md`. Keep the scripts and assets together.
 
