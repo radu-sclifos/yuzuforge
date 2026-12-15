@@ -1,0 +1,15 @@
+/build/
+__pycache__/
+*.py[cod]
+.venv/
+.env
+.env.*
+# Original local exports are already bundled under the skill assets.
+/colors.json
+/creations.json
+/example.json
+/labels.json
+/layouts.json
+/outlines.json
+/profiles.json
+/sizes.json

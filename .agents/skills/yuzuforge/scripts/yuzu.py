@@ -1,0 +1,226 @@
+"""Offline Yuzu custom layout checks and template-based generation."""
+import argparse
+from copy import deepcopy
+import json
+import math
+from pathlib import Path
+
+ASSETS = Path(__file__).resolve().parents[1] / "assets"
+
+
+def require(ok, message):
+    if not ok:
+        raise ValueError(message)
+
+
+def unique(pairs):
+    result = {}
+    for key, value in pairs:
+        require(key not in result, f"duplicate JSON key {key!r}")
+        result[key] = value
+    return result
+
+
+def finite(token):
+    value = float(token)
+    require(math.isfinite(value), f"invalid number {token}")
+    return value
+
+
+def read(path):
+    return json.loads(path.read_text(encoding="utf-8-sig"), object_pairs_hook=unique,
+                      parse_constant=finite, parse_float=finite)
+
+
+def catalog(name):
+    return read(ASSETS / (name + ".json"))
+
+
+def string(x):
+    return isinstance(x, str) and bool(x.strip())
+
+
+def number(x):
+    return type(x) in (float, int) and abs(x) < 1e308
+
+
+def positive(x):
+    return number(x) and x > 0
+
+
+def viewbox(value):
+    if not string(value):
+        return False
+    try:
+        coords = [finite(n) for n in value.replace(",", " ").split()]
+    except ValueError:
+        return False
+    return len(coords) == 4 and coords[2] > 0 and coords[3] > 0
+
+
+def same_layout(data, base):
+    # Compare by ID so reordering alone does not affect the result.
+    before = {key["id"]: key for key in base["layoutKeys"]}
+    after = {key["id"]: key for key in data["layoutKeys"]}
+    require(before.keys() == after.keys(), f"layout IDs changed: {sorted(before.keys() ^ after.keys())}")
+    for uid, key in before.items():
+        for field in ("x", "y", "rowNumber", "sizeId", "labelId"):
+            require(key[field] == after[uid][field], f"layout changed: {uid}.{field}")
+
+
+def check(obj, path, **rules):
+    require(isinstance(obj, dict), f"{path}: expected object")
+    for field, rule in rules.items():
+        require(rule(obj.get(field)), f"{path}.{field}: missing or invalid {obj.get(field)!r}")
+
+
+def validate(data):
+    colors = {i["id"] for i in catalog("colors")}
+    profiles = {i["id"]: i for i in catalog("profiles")}
+    labels = {i["labelId"] for i in catalog("labels")}
+    sizes = catalog("sizes")
+    outlines = {(i["sizeId"], i["rowNumber"]) for i in catalog("outlines")}
+    keyboards = {i["slug"] for i in catalog("layouts")} | {"customlayout"}
+    warnings = []
+
+    def color(v):
+        return string(v) and v in colors
+
+    check(data, "$", name=string, author=lambda v: isinstance(v, str),
+          keyboard=string, printType=string, designUrl=string,
+          keycapProfileId=lambda v: string(v) and v in profiles,
+          layoutKeys=lambda v: isinstance(v, list) and v,
+          keys=lambda v: isinstance(v, dict), keyTemplates=lambda v: isinstance(v, dict))
+    for field in ("mods", "extensions", "layers"):
+        require(isinstance(data.get(field), list), f"$.{field}: expected array")
+        if data[field]:
+            warnings.append(f"$.{field}: contents unchecked")
+    require("language" in data and (data["language"] is None or string(data["language"])),
+            "$.language: expected string or null")
+    profile = data["keycapProfileId"]
+    if not profiles[profile]["isAvailable"]:
+        warnings.append(f"{profile}: unavailable in snapshot")
+    if data["keyboard"] not in keyboards:
+        warnings.append("unknown keyboard slug")
+    if (profile, data["printType"], data["designUrl"]) != ("cherry", "dyesub", "cherry-default"):
+        warnings.append("profile / printType / designUrl combination unverified")
+    ids, layers, boxes = set(), set(), []
+    for index, key in enumerate(data["layoutKeys"]):
+        path = f"$.layoutKeys[{index}]"
+        check(key, path, id=string, labelId=lambda v: string(v) and v in labels,
+              sizeId=lambda v: string(v) and v in sizes,
+              rowNumber=lambda v: type(v) is int, x=number, y=number)
+        uid, size, row = key["id"], key["sizeId"], key["rowNumber"]
+        require(uid not in ids, f"{path}.id: duplicate {uid}")
+        ids.add(uid)
+        if profile == "cherry" and (size, row) not in outlines:
+            warnings.append(f"{path}: no outline for {size} row {row}")
+        x, y = key["x"], key["y"]
+        right, bottom = x + sizes[size]["width"], y + sizes[size]["height"]
+        for other, left, top, r, b, shape in boxes:
+            if min(right, r) - max(x, left) > 1e-8 and min(bottom, b) - max(y, top) > 1e-8:
+                message = f"bounding boxes overlap: {uid}, {other}"
+                require("enter" in (shape, size), message)
+                warnings.append(message)
+        boxes.append((uid, x, y, right, bottom, size))
+    for field in ("keys", "keyTemplates"):
+        diff = ids ^ data[field].keys()
+        require(not diff, f"$.{field}: layout ID mismatch {sorted(diff)}")
+    for uid, template in data["keyTemplates"].items():
+        require(string(template), f"$.keyTemplates.{uid}: expected template id")
+    for uid, cap in data["keys"].items():
+        path = f"$.keys.{uid}"
+        check(cap, path, colorId=color, layers=lambda v: isinstance(v, list))
+        for i, layer in enumerate(cap["layers"]):
+            p = f"{path}.layers[{i}]"
+            check(layer, p, id=string, colorId=color, x=number, y=number)
+            lid = layer["id"]
+            require(lid not in layers, f"{p}.id: duplicate {lid}")
+            layers.add(lid)
+            require(("textLabel" in layer) != ("vectDef" in layer), f"{p}: expected text or vector")
+            if "textLabel" in layer:
+                check(layer, p, textLabel=string, textSize=positive, textFontId=lambda v: type(v) is int)
+            else:
+                check(layer, p, vectDef=string, vectViewbox=viewbox, vectScale=positive)
+            if layer["colorId"] == cap["colorId"]:
+                warnings.append(f"{p}: same color as keycap")
+    return warnings
+
+
+def generate(data, recipe):
+    check(recipe, "recipe", name=string)
+    require(not set(recipe) - {"name", "author", "palette", "overrides"}, "unknown recipe fields")
+    data["name"] = recipe["name"]
+    if "author" in recipe:
+        data["author"] = recipe["author"]
+    palette = recipe.get("palette", {})
+    overrides = recipe.get("overrides", {})
+    require(isinstance(palette, dict) and isinstance(overrides, dict), "expected palette and overrides objects")
+    missing = overrides.keys() - data["keys"].keys()
+    require(not missing, f"unknown keys: {missing}")
+    used = set()
+    for uid, cap in data["keys"].items():
+        for obj in [cap, *cap["layers"]]:
+            old = obj["colorId"]
+            used.add(old)
+            obj["colorId"] = palette.get(old, old)
+        edit = overrides.get(uid, {})
+        require(isinstance(edit, dict) and not set(edit) - {"cap", "legend", "text", "layers"},
+                f"invalid override for {uid}")
+        if "cap" in edit:
+            cap["colorId"] = edit["cap"]
+        if "layers" in edit:
+            require(isinstance(edit["layers"], list), f"{uid}.layers: expected array")
+            require(not ({"legend", "text"} & edit.keys()), f"{uid}: layers conflicts with legend/text")
+            cap["layers"] = deepcopy(edit["layers"])
+            continue
+        if "legend" in edit:
+            require(cap["layers"], f"{uid} has no legend")
+            for layer in cap["layers"]:
+                layer["colorId"] = edit["legend"]
+        texts = edit.get("text", {})
+        targets = {l["id"]: l for l in cap["layers"] if "textLabel" in l}
+        require(isinstance(texts, dict) and not texts.keys() - targets.keys(), f"unknown text layer for {uid}")
+        for lid, value in texts.items():
+            targets[lid]["textLabel"] = value
+    require(not palette.keys() - used, f"unused palette sources: {palette.keys() - used}")
+    return data
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    commands = parser.add_subparsers(dest="action", required=True)
+    val = commands.add_parser("validate")
+    val.add_argument("file", type=Path)
+    val.add_argument("--same-layout", type=Path, help="compare IDs, labels, sizes, rows and positions")
+    gen = commands.add_parser("generate")
+    gen.add_argument("recipe", type=Path)
+    gen.add_argument("output", type=Path)
+    gen.add_argument("--base", type=Path, default=ASSETS / "example.json")
+    args = parser.parse_args()
+    try:
+        if args.action == "validate":
+            data = read(args.file)
+        else:
+            data = read(args.base)
+            validate(data)
+            generate(data, read(args.recipe))
+        warnings = validate(data)
+        if args.action == "validate" and args.same_layout:
+            base = read(args.same_layout)
+            validate(base)
+            same_layout(data, base)
+            print("OK: matching layout")
+        for message in warnings:
+            print("WARN", message)
+        if args.action == "generate":
+            payload = json.dumps(data, ensure_ascii=False, indent=2, allow_nan=False).encode("utf-8")
+            with args.output.open("xb") as out:
+                out.write(payload + b"\n")
+        print(f"OK: {len(data['keys'])} keys, {len(warnings)} warnings")
+    except (ValueError, OSError, RecursionError) as exc:
+        parser.exit(1, f"ERROR: {exc}\n")
+
+
+if __name__ == "__main__":
+    main()

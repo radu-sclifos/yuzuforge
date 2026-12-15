@@ -1,0 +1,4 @@
+interface:
+  display_name: "YuzuForge"
+  short_description: "Generate and validate Yuzu Keycaps JSON designs"
+  default_prompt: "Use $yuzuforge to create and validate a navy keycap set with light blue accents."
