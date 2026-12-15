@@ -28,3 +28,9 @@ Choose a new output filename on each run. Import the generated JSON in Playgroun
 - [Lido 76](examples/lido-76.json) replaces the graphics with centered lettering and custom vector icons. See its [recipe](examples/lido-76.recipe.json) and the [design guide](.agents/skills/yuzuforge/design.md).
 
 Validation uses a local catalog snapshot and checks layout consistency, references, and layer structure. Review font rendering, contrast, and print suitability in Playground before ordering.
+
+## License
+
+The original YuzuForge code and documentation are available under the [MIT License](LICENSE). Keep the copyright and license notice with copies or substantial portions of the software.
+
+YuzuForge is an independent project. The MIT license does not grant rights to third-party catalog data, artwork, or trademarks included in or referenced by the assets and example designs. Check the applicable terms before redistributing those materials.

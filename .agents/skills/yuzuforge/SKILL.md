@@ -1,5 +1,6 @@
 ---
 name: yuzuforge
+license: MIT
 description: Generate, edit, and validate Yuzu Keycaps JSON from reference layouts. Use for YUZU Playground colorways, legends, vector icons, and custom layout checks.
 ---
 
@@ -47,3 +48,7 @@ Run `validate` without `--same-layout` for standalone checks. Exit code 1 indica
 The checks reflect the observed Bigne format. The profiles, labels, and sizes catalogs in `assets/` supply local references. Label sizes are suggestions. Layout positions use key units. Layer coordinates can be negative. Geometry checks assume unrotated rectangles. Inspect ISO Enter intersections visually. A missing Cherry size and row pair in `outlines.json` produces a warning.
 
 Report local validation and actual Playground import separately. Font and template availability, vector paths, global mods, extensions, layers, and print quality are only partially checked or unverified.
+
+## License
+
+The [MIT License](LICENSE) covers the original YuzuForge code and documentation. Third-party catalog data, artwork, and trademarks remain subject to their respective terms.
