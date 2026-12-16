@@ -1,7 +1,7 @@
 ---
 name: yuzuforge
 license: MIT
-description: Generate, edit, and validate Yuzu Keycaps JSON from reference layouts. Use for YUZU Playground art direction, color matching, language and sublegend IDs, vector icons, ANSI 60%, 65%, 75%, TKL, 96%, 104/108, and compatibility kits, layout and contrast checks.
+description: Generate, edit, and validate Yuzu Keycaps JSON from reference layouts. Use for YUZU Playground art direction, color matching, language and sublegend IDs, novelties, vector icons, ANSI 60%, 65%, 75%, TKL, 96%, 104/108, and compatibility kits, layout and contrast checks.
 ---
 
 # YuzuForge
@@ -17,9 +17,17 @@ For themes, palettes, or variants, follow the [art direction guide](art-directio
 - For follow-ups, start from the latest accepted design or its recipe with the same base. Preserve unrelated choices and compare the changed keys against the request. Save revisions separately.
 - Lead with a link to the importable design JSON. Briefly summarize the result, significant assumptions, and any warnings in the user's language. Mention Playground's **Export/Import JSON** for the first handoff. Keep the recipe available for revisions. For validation-only requests, explain findings without changing the file.
 
+## Review every design for production
+
+Resolve the requested material first (default PBT). Record it in the recipe as `material` and pass the same `--material` when validating a standalone file. Never silently substitute stock or assume a profile identifies it. Review every final design, including spares and revised layers, using the [print checklist](validation.md#print-review). Inspect the vector geometry for details the automated checks miss. Report any risky key, likely loss and concrete remedy before ordering. Separate local checks, Playground appearance and physical print confirmation. Mention unverified materials explicitly.
+
 ## Keep generation lightweight
 
 Use the CLI and a compact recipe. Read only the guide relevant to the requested change. Query catalogs and layouts locally, returning only matching IDs, selected layers, counts, or warnings. Generate repeated overrides in code. Keep full JSON in files and link the export in chat. Skip local previews unless requested.
+
+## Novelties
+
+For new creative sets default to Subtle, integrated, image-only novelties unless the user specifies otherwise. Add words only by explicit request. Compose distinct scenes or motifs across wide caps. For recolors, validation and revisions preserve existing artwork. Read [novelties](novelties.md) for density, theme-specific vector layers and detached alternatives. Explicitly set the recipe level for new artwork.
 
 ## Choose a base
 

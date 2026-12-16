@@ -38,3 +38,12 @@ Use `validate design.json --playground` for public-format files that rely on edi
 Only the bundled Cherry top rectangles are modeled. Bounds use the left lock, horizontal alignment, and y offsets relative to the cap center. Text uses approximate character widths and line heights. The vector height estimate uses a percentage of one 19.05 mm unit. Simple absolute polygons can be split into subpaths. Other paths use the full viewbox. The check tolerates 0.4 mm of edge overrun and requires more than 0.35 mm of intersection on both axes to flag a collision. These are local noise tolerances, not manufacturing clearances.
 
 Missing outlines skip fit and collision checks for that key. Unsupported anchors and rotations may prevent estimates. Rounded corners, ISO cutouts, homing features, exact glyph shapes, SVG syntax, and printed contrast need visual inspection. A clean report cannot establish physical compatibility or import success.
+
+
+## Print review
+
+[Yuzu describes dye-sublimation on PBT](https://yuzukeycaps.com/lang/uk). The default review assumes PBT and the supported export process is `dyesub`. Recipe `material` is review metadata only. The CLI flag overrides it. Standalone exports do not encode stock. For another material, report the mismatch and confirm the supplier's process, minimum positive stroke and negative gap before recommending production. Never claim the exported file selects that material.
+
+- Review text size, contrast, fit, overlap, smallest strokes, gaps, disconnected pieces and reversed lettering on every cap. Include templates, secondary legends and loose alternatives. For a fine detail, estimate millimeters as path units times `0.1905 * vectScale / viewBoxHeight`. Compare with supplier limits when available.
+- Internal screening flags text sizes below 2, vector frames below 1 mm, simple polygon components below 0.25 mm and nearly parallel edges below 0.25 mm apart over at least 0.5 mm. These are review triggers, not Yuzu specifications or guarantees. The edge check handles explicit absolute commands and up to 256 qualifying segments. Curves, relative paths, tapered strokes, glyph shapes, implicit commands, rotations and interactions across layers require separate review.
+- If details could merge or disappear, identify the key and likely defect, then suggest thicker lines, larger openings, fewer details or higher contrast. Preserve the approved artwork unless asked to revise it. For unresolved risk recommend checking a physical proof. Use `--strict` to block output on warnings.

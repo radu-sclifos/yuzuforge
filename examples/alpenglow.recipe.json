@@ -1,0 +1,71 @@
+{
+  "name": "Alpenglow",
+  "author": "Radu",
+  "palette": {
+    "OG010": "YW001",
+    "GN008": "GN006",
+    "OG024": "BN020"
+  },
+  "novelties": "bold",
+  "noveltyMode": "integrated",
+  "overrides": {
+    "BGN014": {
+      "legend": "GN006"
+    },
+    "BGN030": {
+      "legend": "GN006"
+    },
+    "BGN045": {
+      "legend": "GN006"
+    },
+    "BGN071": {
+      "cap": "GN006",
+      "legend": "GR001"
+    },
+    "BGN079": {
+      "cap": "GN006",
+      "legend": "GR001"
+    },
+    "BGN080": {
+      "cap": "GN006",
+      "legend": "GR001"
+    },
+    "BGN081": {
+      "cap": "GN006",
+      "legend": "GR001"
+    },
+    "BGN074": {
+      "legend": "GN006"
+    },
+    "BGN006": {
+      "cap": "BN020",
+      "legend": "GR001"
+    },
+    "BGN007": {
+      "cap": "BN020",
+      "legend": "GR001"
+    },
+    "BGN008": {
+      "cap": "BN020",
+      "legend": "GR001"
+    },
+    "BGN009": {
+      "cap": "BN020",
+      "legend": "GR001"
+    }
+  },
+  "noveltyAccent": "YW001",
+  "noveltyArt": {
+    "BGN001": [
+      {
+        "x": 9.625,
+        "y": -1.35,
+        "lockX": "left",
+        "colorId": "GR001",
+        "vectScale": 41,
+        "vectViewbox": "0 0 100 100",
+        "vectDef": "M50 2L55 18L71 23L55 28L50 44L45 28L29 23L45 18Z M0 90L31 42L49 66L67 37L100 90Z M17 75L30 66L40 72L31 56Z M54 76L66 66L81 73L67 51Z"
+      }
+    ]
+  }
+}

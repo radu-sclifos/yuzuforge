@@ -8,7 +8,10 @@ from pathlib import Path
 from compatibility import EXTRAS, add_extras
 from design_checks import find_swatches, inspect_layers, palette_report
 
-VERSION = "0.4.0-dev"
+from print_checks import material_name, print_review
+from novelties import apply_novelties
+
+VERSION = "0.5.0"
 PRESETS = (*EXTRAS, "universal-kit")
 MODES = ("exact-fit", "compatibility-kit")
 ASSETS = Path(__file__).resolve().parents[1] / "assets"
@@ -132,7 +135,7 @@ def check_localization(data):
         require(string(value) and value in alphabets, f"$.layers[{index}]: unknown sublegend ID {value!r}")
 
 
-def validate(data, min_contrast=3.0, *, playground=False):
+def validate(data, min_contrast=3.0, *, playground=False, material="PBT"):
     require(number(min_contrast) and 1 <= min_contrast <= 21, "min-contrast must be between 1 and 21")
     colors = color_map()
     profiles = {i["id"]: i for i in catalog("profiles")}
@@ -227,6 +230,7 @@ def validate(data, min_contrast=3.0, *, playground=False):
                 check(layer, p, textLabel=string, textSize=positive, textFontId=lambda v: type(v) is int)
             else:
                 check(layer, p, vectDef=string, vectViewbox=viewbox, vectScale=positive)
+    warnings.extend(print_review(data, material))
     warnings.extend(inspect_layers(data, colors, outlines, sizes, min_contrast))
     return warnings
 
@@ -257,9 +261,12 @@ def replace_icon(cap, spec, icons, uid):
     target.update(vectScale=scale, vectDef=vector["vectDef"], vectViewbox=vector["vectViewbox"])
 
 
-def generate(data, recipe, icons_path=None):
+def generate(data, recipe, icons_path=None, board_count=None):
     check(recipe, "recipe", name=string)
-    require(not set(recipe) - {"name", "author", "language", "sublegends", "font", "palette", "overrides"}, "unknown recipe fields")
+    material_name(recipe.get("material", "PBT"))
+    require(not set(recipe) - {"name", "author", "language", "sublegends", "font", "palette", "overrides",
+                               "novelties", "noveltyMode", "noveltyKeys", "noveltyArt",
+                               "noveltyInk", "noveltyAccent", "material"}, "unknown recipe fields")
     data["name"] = recipe["name"]
     for field in ("author", "language"):
         if field in recipe:
@@ -314,6 +321,8 @@ def generate(data, recipe, icons_path=None):
         for lid, value in texts.items():
             targets[lid]["textLabel"] = value
     require(not palette.keys() - used, f"unused palette sources: {palette.keys() - used}")
+    if any(field.startswith("novelt") for field in recipe):
+        apply_novelties(data, recipe, catalog("sizes"), color_map(), board_count)
     return data
 
 
@@ -341,9 +350,11 @@ def main():
     for command in (val, gen):
         command.add_argument("--mode", choices=MODES, help="exact board or board with detached alternatives")
         command.add_argument("--min-contrast", type=float, default=3.0, help="preview threshold from 1 to 21 (default 3)")
+        command.add_argument("--material", help="requested stock for print review (default PBT)")
         command.add_argument("--strict", action="store_true", help="fail on warnings before writing output")
         command.add_argument("--palette", action="store_true", help="show cap counts and layer contrast pairs")
     args = parser.parse_args()
+    recipe = {}
     try:
         if args.action == "swatches":
             require(args.on is not None or args.min_contrast is None, "--min-contrast requires --on")
@@ -362,9 +373,17 @@ def main():
             else:
                 data = read(args.base or ASSETS / "example.json")
             validate(data)
-            generate(data, read(args.recipe), args.icons)
+            count = len(data["layoutKeys"])
+            if args.layout == "universal-kit":
+                count = 108
+            elif args.mode == "compatibility-kit":
+                count -= len(EXTRAS[args.layout or "ansi-75"])
+            recipe = read(args.recipe)
+            generate(data, recipe, args.icons, count)
         playground = args.action == "validate" and args.playground
-        warnings = validate(data, args.min_contrast, playground=playground)
+        material = material_name(args.material if args.material is not None else recipe.get("material", "PBT"))
+        warnings = validate(data, args.min_contrast, playground=playground, material=material)
+        print(f"Print review: {material}, dye-sub. Estimates only. Inspect curves, counters and fine gaps manually.")
         if args.action == "validate" and args.layout:
             same_layout(data, preset_design(args.layout, args.mode))
             print(f"OK: matching {args.layout} preset")

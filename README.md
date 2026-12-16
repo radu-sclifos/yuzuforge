@@ -26,6 +26,18 @@ Keep refining the design in the same conversation.
 
 The agent handles color matching, file generation, and validation. It saves a recipe alongside the design so you can ask for another variation later. **Only the design JSON goes into Playground.** Check the fit and lettering there before ordering.
 
+## How much artwork do you want?
+
+> **You** · Give my Athena75 a mountain theme with Bold novelties. Use illustrations without words and put a sunrise on the spacebar.
+
+[Alpenglow](examples/alpenglow.json) puts 18 illustrated caps on the 81-key board. The compass arrows, alpine ridges and trees are drawn directly in the design. Keep the [recipe](examples/alpenglow.recipe.json) for revisions.
+
+Choose **None**, **Subtle**, **Balanced** or **Bold**. On this board that means 0, 4, 10 or 18 caps. You can also ask for an exact number or name specific keys. New creative designs start with Subtle artwork integrated into the layout. Illustrated keys are image-only unless you request lettering. Recolors keep existing artwork.
+
+- **Integrated** puts the artwork on the keyboard.
+- **Extras** leaves the keyboard intact and adds illustrated alternatives.
+- **Both** puts the artwork on the keyboard and supplies the standard caps as extras.
+
 ## What else can I ask?
 
 - “Here's my Yuzu export. Keep the layout and icons, but give it a warmer palette.”
