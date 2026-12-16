@@ -30,7 +30,7 @@ The first five candidates are ranked by Euclidean distance in 8-bit RGB. Zero me
 | Perimeter and space | GN009 | GR002 where present | 32 | 6.02 |
 | Esc and Enter | YW021 | GR001 | 2 | 9.08 |
 
-The base uses OG024 for legends on both letter keys and modifiers. Replacing it globally with charcoal leaves charcoal on teal. Apply a legend override to each marked teal key, including icons. Leave the blank spacebar empty. Inspect the final pairs with `--palette` and compare against the original with `--recolor-of`.
+The base uses OG024 for legends on both letter keys and modifiers. Replacing it globally with charcoal leaves charcoal on teal. Apply a legend override to each marked teal key, including icons. For a pure recolor leave the spacebar blank and use `--recolor-of`. The illustrated example adds a pale gold drop (YW015, 5.20:1 on GN009) between light branches. Inspect the final pairs with `--palette` and use `--same-layout` for artwork changes.
 
 ## Give legends a hierarchy
 

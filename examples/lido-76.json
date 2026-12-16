@@ -663,14 +663,14 @@
       "colorId": "RD004",
       "layers": [
         {
+          "vectDef": "M45 0V64H3Z M54 17L96 64H54Z M0 73H100L80 96H19Z",
+          "vectViewbox": "0 0 100 100",
+          "vectScale": 39.895,
+          "colorId": "GR002",
           "x": 9.625,
           "y": -1.35,
-          "colorId": "GR002",
           "lockX": "left",
-          "id": "D0010",
-          "vectDef": "M3.3 0L3.3 4.7H0.2Z M3.9 1.4L6.6 4.7H3.9Z M0 5.3H6.8L5.5 6.6H1.3Z",
-          "vectViewbox": "0 0 6.8 6.8",
-          "vectScale": 35.696
+          "id": "NVBGN001L0"
         }
       ]
     },
@@ -1198,14 +1198,14 @@
       "colorId": "YW019",
       "layers": [
         {
+          "vectDef": "M0 54L54 5H79L24 54L79 95H54Z M67 54L118 5H141L88 54L141 95H118Z M142 48H300V60H142Z",
+          "vectViewbox": "0 0 300 100",
+          "vectScale": 40.945,
+          "colorId": "BL023",
           "x": 19.15,
           "y": -1.35,
-          "colorId": "BL023",
           "lockX": "left",
-          "id": "D0280",
-          "textFontId": 26,
-          "textLabel": "indietro",
-          "textSize": 3.45
+          "id": "NVBGN028L0"
         }
       ]
     },
@@ -1683,24 +1683,14 @@
       "colorId": "RD004",
       "layers": [
         {
-          "x": 13.531,
-          "y": -1.35,
+          "vectDef": "M0 74H322L309 85H10Z M52 66V39H92V66H82V48H64V66Z M45 32L72 7L99 32Z M113 66V39H153V66H143V48H125V66Z M106 32L133 7L160 32Z M204 66L216 37H186Q214 0 260 30H231L216 66Z M246 66L291 44L296 54L270 66Z",
+          "vectViewbox": "0 0 322 100",
+          "vectScale": 47.769,
           "colorId": "GR002",
-          "lockX": "left",
-          "id": "D0570",
-          "vectDef": "M3.3 0L3.3 4.7H0.2Z M3.9 1.4L6.6 4.7H3.9Z M0 5.3H6.8L5.5 6.6H1.3Z",
-          "vectViewbox": "0 0 6.8 6.8",
-          "vectScale": 29
-        },
-        {
-          "x": 25.531,
+          "x": 21.531,
           "y": -1.35,
-          "colorId": "GR002",
           "lockX": "left",
-          "id": "D0571",
-          "textFontId": 26,
-          "textLabel": "invio",
-          "textSize": 4.1
+          "id": "NVBGN057L0"
         }
       ]
     },
@@ -2008,74 +1998,44 @@
       "colorId": "BL023",
       "layers": [
         {
-          "x": 59.631,
+          "vectDef": "M0 44Q30 16 60 41T120 41T180 41T240 41V57Q210 82 180 57T120 57T60 57Q30 32 0 60Z",
+          "vectViewbox": "0 0 240 100",
+          "vectScale": 41.995,
+          "colorId": "GR002",
+          "x": 30.631,
           "y": -1.35,
-          "colorId": "YW019",
           "lockX": "left",
-          "id": "D0760",
-          "vectDef": "M0 4.6A3.4 3.4 0 0 1 6.8 4.6Z M0.45 5.1H6.35V5.65H0.45Z M1.5 6.1H5.3V6.6H1.5Z",
-          "vectViewbox": "0 0 6.8 6.8",
-          "vectScale": 35.696
+          "id": "NVBGN076L0"
         },
         {
+          "vectDef": "M0 63H210L185 87H21Z M108 1V55H40Z M118 9L173 55H118Z",
+          "vectViewbox": "0 0 210 100",
+          "vectScale": 41.995,
+          "colorId": "GR002",
           "x": 49.631,
           "y": -1.35,
-          "colorId": "GR002",
           "lockX": "left",
-          "id": "D0761",
-          "vectDef": "M0 3Q0.85 2 1.7 3T3.4 3T5.1 3T6.8 3V3.9Q5.95 2.9 5.1 3.9T3.4 3.9T1.7 3.9T0 3.9Z",
-          "vectViewbox": "0 0 6.8 6.8",
-          "vectScale": 35.696
+          "id": "NVBGN076L1"
         },
         {
-          "x": 41.631,
+          "vectDef": "M0 54A50 50 0 0 1 100 54ZM5 64H95V74H5ZM25 84H75V94H25Z",
+          "vectViewbox": "0 0 100 100",
+          "vectScale": 41.995,
+          "colorId": "YW019",
+          "x": 65.631,
           "y": -1.35,
-          "colorId": "GR002",
           "lockX": "left",
-          "id": "D0762",
-          "vectDef": "M0 3Q0.85 2 1.7 3T3.4 3T5.1 3T6.8 3V3.9Q5.95 2.9 5.1 3.9T3.4 3.9T1.7 3.9T0 3.9Z",
-          "vectViewbox": "0 0 6.8 6.8",
-          "vectScale": 35.696
+          "id": "NVBGN076L2"
         },
         {
-          "x": 33.631,
-          "y": -1.35,
+          "vectDef": "M0 72Q55 39 113 66T229 66T345 59V73Q287 107 229 80T113 80Q55 53 0 86Z M55 18Q82 5 102 26Q124 4 154 18Q122 20 102 42Q81 20 55 18Z M204 12Q223 1 241 18Q259 1 280 12Q258 15 241 34Q224 15 204 12Z",
+          "vectViewbox": "0 0 345 100",
+          "vectScale": 41.995,
           "colorId": "GR002",
-          "lockX": "left",
-          "id": "D0763",
-          "vectDef": "M0 3Q0.85 2 1.7 3T3.4 3T5.1 3T6.8 3V3.9Q5.95 2.9 5.1 3.9T3.4 3.9T1.7 3.9T0 3.9Z",
-          "vectViewbox": "0 0 6.8 6.8",
-          "vectScale": 35.696
-        },
-        {
-          "x": 69.631,
+          "x": 87.631,
           "y": -1.35,
-          "colorId": "GR002",
           "lockX": "left",
-          "id": "D0764",
-          "vectDef": "M0 3Q0.85 2 1.7 3T3.4 3T5.1 3T6.8 3V3.9Q5.95 2.9 5.1 3.9T3.4 3.9T1.7 3.9T0 3.9Z",
-          "vectViewbox": "0 0 6.8 6.8",
-          "vectScale": 35.696
-        },
-        {
-          "x": 77.631,
-          "y": -1.35,
-          "colorId": "GR002",
-          "lockX": "left",
-          "id": "D0765",
-          "vectDef": "M0 3Q0.85 2 1.7 3T3.4 3T5.1 3T6.8 3V3.9Q5.95 2.9 5.1 3.9T3.4 3.9T1.7 3.9T0 3.9Z",
-          "vectViewbox": "0 0 6.8 6.8",
-          "vectScale": 35.696
-        },
-        {
-          "x": 85.631,
-          "y": -1.35,
-          "colorId": "GR002",
-          "lockX": "left",
-          "id": "D0766",
-          "vectDef": "M0 3Q0.85 2 1.7 3T3.4 3T5.1 3T6.8 3V3.9Q5.95 2.9 5.1 3.9T3.4 3.9T1.7 3.9T0 3.9Z",
-          "vectViewbox": "0 0 6.8 6.8",
-          "vectScale": 35.696
+          "id": "NVBGN076L3"
         }
       ]
     },

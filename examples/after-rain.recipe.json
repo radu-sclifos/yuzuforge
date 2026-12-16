@@ -107,5 +107,78 @@
     "BGN081": {
       "legend": "GR002"
     }
+  },
+  "material": "PBT",
+  "novelties": "subtle",
+  "noveltyMode": "integrated",
+  "noveltyKeys": [
+    "BGN001",
+    "BGN028",
+    "BGN057",
+    "BGN076"
+  ],
+  "noveltyArt": {
+    "BGN001": [
+      {
+        "vectDef": "M50 0C45 17 13 43 13 62A37 37 0 0 0 87 62C87 43 55 17 50 0Z M25 58Q20 78 45 87L48 77Q35 72 35 58Z",
+        "vectViewbox": "0 0 100 100",
+        "vectScale": 41.995,
+        "colorId": "GR001",
+        "x": 9.625,
+        "y": -1.35,
+        "lockX": "left"
+      }
+    ],
+    "BGN028": [
+      {
+        "vectDef": "M0 56Q19 2 80 21L31 49L84 30Q54 79 0 56Z M61 66Q125 30 208 59L304 76L301 86L204 69Q120 44 66 76Z M117 39Q147 2 187 19Q169 48 117 39Z M195 43Q221 10 254 18Q232 55 195 43Z",
+        "vectViewbox": "0 0 304 100",
+        "vectScale": 44.094,
+        "colorId": "GR002",
+        "x": 19.15,
+        "y": -1.35,
+        "lockX": "left"
+      }
+    ],
+    "BGN057": [
+      {
+        "vectDef": "M0 85H325V95H0Z M72 78L79 46H52Q100 -9 167 46H100L88 78Z M196 76L218 45H269L290 76H273L260 56H226L213 76Z M209 32H279V41H209Z M22 22L34 3H44L32 22Z M174 29L186 10H196L184 29Z M292 36L304 17H314L302 36Z",
+        "vectViewbox": "0 0 325 100",
+        "vectScale": 48.294,
+        "colorId": "GR001",
+        "x": 21.531,
+        "y": -1.35,
+        "lockX": "left"
+      }
+    ],
+    "BGN076": [
+      {
+        "vectDef": "M0 66Q60 6 136 41T307 36L305 47Q211 88 130 51T7 77Z M52 25Q101 -10 133 29Q88 32 52 25Z M161 66Q209 57 246 95Q198 99 161 66Z M207 42Q242 1 283 14Q252 46 207 42Z",
+        "vectViewbox": "0 0 307 100",
+        "vectScale": 47.244,
+        "colorId": "GR002",
+        "x": 36.631,
+        "y": -1.35,
+        "lockX": "left"
+      },
+      {
+        "vectDef": "M50 0C38 21 24 29 24 44A26 26 0 0 0 76 44C76 29 62 21 50 0Z M0 78H100V86H0ZM21 93H79V99H21Z",
+        "vectViewbox": "0 0 100 100",
+        "vectScale": 47.244,
+        "colorId": "YW015",
+        "x": 59.631,
+        "y": -1.35,
+        "lockX": "left"
+      },
+      {
+        "vectDef": "M0 64Q104 77 161 41T310 52L305 63Q221 17 165 52T0 75Z M40 53Q59 9 111 19Q93 51 40 53Z M134 80Q172 52 216 72Q191 101 134 80Z M223 22Q259 -8 294 24Z",
+        "vectViewbox": "0 0 310 100",
+        "vectScale": 47.244,
+        "colorId": "GR002",
+        "x": 82.631,
+        "y": -1.35,
+        "lockX": "left"
+      }
+    ]
   }
 }

@@ -80,3 +80,23 @@ class NoveltyTests(unittest.TestCase):
                 self.assertGreater(layers[0]["vectScale"], 45)
             elif key["labelId"] in ("shift", "space", "backspace"):
                 self.assertGreater(len(layers), 1)
+
+    def test_gallery_artwork(self):
+        for name in ("laguna", "lido-76", "after-rain", "night-ferry-108"):
+            with self.subTest(name=name):
+                recipe = yuzu.read(ROOT / "examples" / (name + ".recipe.json"))
+                design = yuzu.read(ROOT / "examples" / (name + ".json"))
+                full = name == "night-ferry-108"
+                base = yuzu.preset_design("ansi-108" if full else "ansi-75")
+                yuzu.same_layout(design, base)
+                self.assertEqual(recipe["material"], "PBT")
+                self.assertEqual(yuzu.validate(design, 4.5, material=recipe["material"]), [])
+                targets = set(recipe["noveltyKeys"])
+                self.assertEqual(len(targets), 5 if full else 4)
+                self.assertEqual(set(recipe["noveltyArt"]), targets)
+                for uid in targets:
+                    layers = design["keys"][uid]["layers"]
+                    self.assertTrue(layers and all("vectDef" in layer for layer in layers))
+                    design["keys"][uid]["layers"] = base["keys"][uid]["layers"]
+                if name != "lido-76":
+                    yuzu.check_recolor(design, base)

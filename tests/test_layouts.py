@@ -68,7 +68,7 @@ class LayoutTests(unittest.TestCase):
     def test_night_ferry(self):
         base = yuzu.catalog("layouts/ansi-108")
         output = yuzu.read(ROOT / "examples/night-ferry-108.json")
-        yuzu.check_recolor(output, base)
+        yuzu.same_layout(output, base)
         self.assertEqual(yuzu.validate(output, 4.5), [])
         with tempfile.TemporaryDirectory() as folder:
             out = Path(folder) / "design.json"

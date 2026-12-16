@@ -1,1 +1,89 @@
-{"name":"Laguna","palette":{"OG024":"BL013"},"overrides":{"BGN001":{"cap":"BL013","legend":"GR001","text":{"L001":"ESC"}}}}
+{
+  "name": "Laguna",
+  "palette": {
+    "OG024": "BL013"
+  },
+  "overrides": {
+    "BGN001": {
+      "cap": "BL013",
+      "legend": "GR001"
+    },
+    "BGN028": {
+      "cap": "GN006",
+      "legend": "GR001"
+    }
+  },
+  "material": "PBT",
+  "novelties": "subtle",
+  "noveltyMode": "integrated",
+  "noveltyKeys": [
+    "BGN001",
+    "BGN028",
+    "BGN057",
+    "BGN076"
+  ],
+  "noveltyArt": {
+    "BGN001": [
+      {
+        "vectDef": "M71 4A48 48 0 1 0 96 73A48 48 0 0 1 71 4Z",
+        "vectViewbox": "0 0 100 100",
+        "vectScale": 41.995,
+        "colorId": "GR001",
+        "x": 9.625,
+        "y": -1.35,
+        "lockX": "left"
+      }
+    ],
+    "BGN028": [
+      {
+        "vectDef": "M0 48Q40 8 98 32L140 10L126 47L140 84L98 64Q40 89 0 48ZM30 42V54H42V42Z M158 29H263V39H158ZM178 58H281V68H178Z",
+        "vectViewbox": "0 0 281 100",
+        "vectScale": 41.995,
+        "colorId": "GR001",
+        "x": 19.15,
+        "y": -1.35,
+        "lockX": "left"
+      }
+    ],
+    "BGN057": [
+      {
+        "vectDef": "M0 83Q40 78 86 43C136 4 184 0 225 33C198 28 174 45 191 61Q207 76 239 70L320 56Q272 85 213 87C170 89 139 62 165 32Q130 39 106 64Q69 97 0 93Z M212 43Q232 24 249 44Q228 39 212 55Z M263 35Q283 15 303 33Q280 29 263 47Z",
+        "vectViewbox": "0 0 320 100",
+        "vectScale": 48.819,
+        "colorId": "GR001",
+        "x": 21.531,
+        "y": -1.35,
+        "lockX": "left"
+      }
+    ],
+    "BGN076": [
+      {
+        "vectDef": "M0 66Q66 76 132 58T264 56L350 70Q279 66 242 75Q170 91 110 79L0 76Z M107 43L105 7H114L119 42Z M136 41L140 13H149L146 40Z M176 36L172 0H182L186 35Z",
+        "vectViewbox": "0 0 350 100",
+        "vectScale": 41.995,
+        "colorId": "BL013",
+        "x": 35.631,
+        "y": -1.35,
+        "lockX": "left"
+      },
+      {
+        "vectDef": "M0 44C34 64 145 63 193 40L168 68Q90 90 22 70Z M93 48V2L151 45Z M83 17V48H39Z",
+        "vectViewbox": "0 0 193 100",
+        "vectScale": 47.244,
+        "colorId": "GR002",
+        "x": 59.631,
+        "y": -1.35,
+        "lockX": "left"
+      },
+      {
+        "vectDef": "M0 55Q59 33 125 51T250 48L350 40Q286 51 262 59Q187 80 114 60Q60 47 0 66Z M125 30L142 6L160 30L142 21Z M190 22L205 1L223 22L205 15Z",
+        "vectViewbox": "0 0 350 100",
+        "vectScale": 41.995,
+        "colorId": "BL013",
+        "x": 83.631,
+        "y": -1.35,
+        "lockX": "left"
+      }
+    ]
+  }
+}

@@ -11,7 +11,7 @@ from design_checks import find_swatches, inspect_layers, palette_report
 from print_checks import material_name, print_review
 from novelties import apply_novelties
 
-VERSION = "0.5.0"
+VERSION = "0.6.0"
 PRESETS = (*EXTRAS, "universal-kit")
 MODES = ("exact-fit", "compatibility-kit")
 ASSETS = Path(__file__).resolve().parents[1] / "assets"

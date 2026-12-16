@@ -126,5 +126,99 @@
       "cap": "BL013",
       "legend": "GR001"
     }
+  },
+  "material": "PBT",
+  "novelties": "subtle",
+  "noveltyMode": "integrated",
+  "noveltyKeys": [
+    "YF001",
+    "YF034",
+    "YF030",
+    "YF071",
+    "YF095"
+  ],
+  "noveltyArt": {
+    "YF001": [
+      {
+        "vectDef": "M50 0L63 37L100 50L63 63L50 100L37 63L0 50L37 37Z",
+        "vectViewbox": "0 0 100 100",
+        "vectScale": 41.995,
+        "colorId": "GR001",
+        "x": 9.625,
+        "y": -1.35,
+        "lockX": "left"
+      }
+    ],
+    "YF034": [
+      {
+        "vectDef": "M45 0H55V45H100V55H55V100H45V55H0V45H45Z M8 8L36 24V36L24 36Z M92 8L76 36H64V24Z M8 92L24 64H36V76Z M92 92L64 76V64H76Z",
+        "vectViewbox": "0 0 100 100",
+        "vectScale": 36.745,
+        "colorId": "BL013",
+        "x": 9.625,
+        "y": -1.35,
+        "lockX": "left"
+      }
+    ],
+    "YF030": [
+      {
+        "vectDef": "M0 50L91 6V40H191V60H91V94Z M207 40H241V60H207ZM255 40H289V60H255Z",
+        "vectViewbox": "0 0 289 100",
+        "vectScale": 41.995,
+        "colorId": "GR002",
+        "x": 19.15,
+        "y": -1.35,
+        "lockX": "left"
+      }
+    ],
+    "YF071": [
+      {
+        "vectDef": "M0 81L59 70L95 79L126 65L137 35H167L177 69L205 76L239 61L321 86V94H0Z M134 26V15L152 1L170 15V26Z M124 22L12 8V48Z M179 22L291 7V45Z",
+        "vectViewbox": "0 0 321 100",
+        "vectScale": 49.869,
+        "colorId": "GR001",
+        "x": 21.531,
+        "y": -1.35,
+        "lockX": "left"
+      }
+    ],
+    "YF095": [
+      {
+        "vectDef": "M0 85V68H45V44H66V60H94V30H112V60H141V8H155V60H173V39H189V70H227V55H248V77H287V85Z",
+        "vectViewbox": "0 0 287 100",
+        "vectScale": 41.995,
+        "colorId": "BL013",
+        "x": 30.631,
+        "y": -1.35,
+        "lockX": "left"
+      },
+      {
+        "vectDef": "M0 61H333L288 91H43Z M41 52V29H94V12H131V29H164V6H194V29H270L298 52Z M66 36V45H88V36Z M107 36V45H129V36Z M148 36V45H170V36Z M189 36V45H211V36Z M230 36V45H252V36Z",
+        "vectViewbox": "0 0 333 100",
+        "vectScale": 47.244,
+        "colorId": "GR002",
+        "x": 59.631,
+        "y": -1.35,
+        "lockX": "left"
+      },
+      {
+        "vectDef": "M71 4A48 48 0 1 0 96 73A48 48 0 0 1 71 4Z",
+        "vectViewbox": "0 0 100 100",
+        "vectScale": 31.496,
+        "colorId": "YW021",
+        "x": 80.631,
+        "y": -1.35,
+        "lockX": "left"
+      },
+      {
+        "vectDef": "M0 75H244V85H0Z M29 57H162V67H29Z M119 39H241V49H119Z M154 0L161 11L175 18L161 24L154 35L147 24L134 18L147 11Z",
+        "vectViewbox": "0 0 244 100",
+        "vectScale": 41.995,
+        "colorId": "BL013",
+        "x": 95.631,
+        "y": -1.35,
+        "lockX": "left"
+      }
+    ]
   }
 }

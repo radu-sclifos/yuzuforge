@@ -22,9 +22,11 @@ class YuzuTests(unittest.TestCase):
         self.assertEqual(yuzu.validate(design), [])
         self.assertEqual(design["layoutKeys"], original["layoutKeys"])
         self.assertEqual(design["keyTemplates"], original["keyTemplates"])
-        self.assertEqual(design["keys"]["BGN001"]["layers"][0]["textLabel"], "ESC")
+        self.assertIn("vectDef", design["keys"]["BGN001"]["layers"][0])
         self.assertEqual(design["keys"]["BGN002"]["layers"][0]["colorId"], "BL013")
         for uid, cap in original["keys"].items():
+            if uid in {"BGN001", "BGN028", "BGN057", "BGN076"}:
+                continue
             self.assertEqual([l.get("vectDef") for l in cap["layers"]],
                              [l.get("vectDef") for l in design["keys"][uid]["layers"]])
 
@@ -60,7 +62,10 @@ class YuzuTests(unittest.TestCase):
         target = yuzu.catalog("lido-76")
         recipe = yuzu.read(ROOT / "examples/lido-76.recipe.json")
         actual = yuzu.generate(copy.deepcopy(self.base), recipe)
-        self.assertEqual(actual, target)
+        yuzu.same_layout(actual, target)
+        for uid, cap in target["keys"].items():
+            if uid not in recipe["noveltyKeys"]:
+                self.assertEqual(actual["keys"][uid], cap)
         self.assertEqual(actual, yuzu.read(ROOT / "examples/lido-76.json"))
         self.assertEqual(yuzu.validate(actual), [])
         yuzu.same_layout(actual, self.base)

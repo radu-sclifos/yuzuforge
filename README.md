@@ -12,6 +12,28 @@ I built YuzuForge for my Athena75. Every keycap set I found was *almost* right. 
 
 It turns out I'm better at describing the keyboard I want than designing it by hand in the Yuzu Playground. With YuzuForge, I can describe a theme to an agent, import the JSON it generates, and tweak the details until the set feels right.
 
+## Install YuzuForge
+
+### Download the ZIP
+
+1. Download **[yuzuforge.zip](https://github.com/radu-sclifos/yuzuforge/releases/latest/download/yuzuforge.zip)** from the [latest release](https://github.com/radu-sclifos/yuzuforge/releases/latest).
+2. Extract the archive. For Codex, put the entire `yuzuforge/` folder in `.agents/skills/` at your project root. For other agents, use their skills directory.
+3. Check that `.agents/skills/yuzuforge/SKILL.md` exists in your Codex project. Open the project and start a new chat with `$yuzuforge`.
+
+The agent needs local file access and Python 3.9 or later. It runs the design tools for you.
+
+### Other installation options
+
+**Already cloned this repository?** Open the repository root in Codex and start a new chat. The [project skill](.agents/skills/yuzuforge/SKILL.md) is already included.
+
+**Using Codex in another project?** With Node.js and npm installed, run the [skills CLI](https://github.com/vercel-labs/skills/blob/main/docs/commands.md) from that project's directory.
+
+```sh
+npx skills add radu-sclifos/yuzuforge --skill yuzuforge --agent codex
+```
+
+Add `--global` to make the skill available across projects.
+
 ## Design your first set in chat
 
 Open this repository in Codex and start a new chat. Tell the agent what you want your keyboard to look like. A mood, a few colors, or a favorite set is enough to get started.
@@ -46,12 +68,6 @@ Choose **None**, **Subtle**, **Balanced** or **Bold**. On this board that means 
 
 If you know your exact keyboard layout, attach its Yuzu export. Two boards sold as 75% can have different Shift keys or bottom rows.
 
-## Agent setup
-
-Codex can use the [project skill](.agents/skills/yuzuforge/SKILL.md) when you open the repository root. For another compatible agent, copy the entire `.agents/skills/yuzuforge` folder into its skills directory or point it to the included `SKILL.md`.
-
-The agent needs local file access and Python 3.9 or later to run the bundled tools. No extra packages or manual terminal commands are needed.
-
 ## How many keycaps will I get?
 
 | Size | Exact Fit | Compatibility Kit |
@@ -68,12 +84,16 @@ By default, **Exact Fit** includes only the keys in the selected layout. **Compa
 
 ## Sets to try in Playground
 
-- [Laguna](examples/laguna.json) pairs light blue legends with a dark 75% layout.
-- [Lido 76](examples/lido-76.json) features lowercase letters, sailboats, and a sunset on the spacebar.
-- [After Rain](examples/after-rain.json) uses sage, deep teal, and amber accents.
-- [Night Ferry](examples/night-ferry-108.json) adds a dedicated numpad and four macro keys to a navy and ivory design.
+Import the design JSON in [Yuzu Playground](https://yuzukeycaps.com/playground). Each set uses Cherry profile, dye-sublimated PBT and a small number of integrated, image-only novelties. The recipe is for your agent.
 
-Laguna and Lido 76 have been imported into Playground. After Rain and Night Ferry have passed local validation. The agent estimates contrast and spacing from the bundled catalogs. Actual print colors and fit can vary.
+| Design JSON | Keys | Artwork | Recipe |
+| --- | ---: | --- | --- |
+| [Laguna](examples/laguna.json) | 81 | A crescent moon, a darting fish and a sailboat passing lagoon markers | [Laguna recipe](examples/laguna.recipe.json) |
+| [Lido 76](examples/lido-76.json) | 81 | Beach huts, sailboats and a setting sun, paired with lowercase Italian modifiers | [Lido recipe](examples/lido-76.recipe.json) |
+| [After Rain](examples/after-rain.json) | 81 | A park bench under an umbrella and a raindrop framed by leafy branches | [After Rain recipe](examples/after-rain.recipe.json) |
+| [Night Ferry](examples/night-ferry-108.json) | 108 | A lighthouse, a compass on Num Lock and a ferry crossing a moonlit harbor | [Night Ferry recipe](examples/night-ferry-108.recipe.json) |
+
+YuzuForge checks layout geometry locally, estimates color contrast and legend placement, and flags potential printing issues. Review your design in [Yuzu Playground](https://yuzukeycaps.com/playground) before ordering. Printed colors and physical fit may vary.
 
 ## License
 

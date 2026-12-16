@@ -65,10 +65,11 @@ class DesignTests(unittest.TestCase):
         actual = yuzu.generate(self.design, yuzu.read(ROOT / "examples/after-rain.recipe.json"))
         self.assertEqual(actual, expected)
         self.assertEqual(yuzu.validate(actual, 4.5), [])
-        yuzu.check_recolor(actual, self.base)
+        yuzu.same_layout(actual, self.base)
         report = list(palette_report(actual, yuzu.color_map()))
-        self.assertEqual(len(report), 6)
-        self.assertIn("6.02:1", report[3])
+        self.assertEqual(len(report), 7)
+        self.assertIn("5.20:1", report[3])
+        self.assertIn("6.02:1", report[4])
 
     def test_recolor_scope(self):
         self.design["layoutKeys"].reverse()
@@ -90,7 +91,7 @@ class DesignTests(unittest.TestCase):
     def test_strict_before_write(self):
         with tempfile.TemporaryDirectory() as folder:
             out = Path(folder) / "new.json"
-            args = ("generate", "examples/laguna.recipe.json", out, "--min-contrast", "4.5")
+            args = ("generate", "examples/laguna.recipe.json", out, "--min-contrast", "7")
             blocked = self.cli(*args, "--strict")
             self.assertEqual(blocked.returncode, 1)
             self.assertIn("CONTRAST", blocked.stdout)

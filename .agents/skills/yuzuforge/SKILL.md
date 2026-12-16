@@ -34,7 +34,7 @@ For new creative sets default to Subtle, integrated, image-only novelties unless
 - Prefer the user's export for a specific model. For a size request, map 60%, 65%, 75%, TKL, 96%, 104 and 108 to `--layout ansi-60`, `ansi-65`, `ansi-75`, `ansi-tkl`, `ansi-96`, `ansi-104` and `ansi-108` respectively. Read the [layout guide](layouts.md) for counts and physical assumptions. A percentage alone cannot guarantee model fit.
 - Use Exact Fit by default. For alternative caps add `--mode compatibility-kit`. Pass the same explicit layout and mode to validation. For sculpted spares, group each rowNumber on a separate y line. Resolve ROW warnings by moving spares, preserving their physical rowNumber. Report board and extra counts separately. Use `--layout universal-kit` for the fixed 144-piece kit. If no format is specified, disclose the 81-key Bigne default.
 - Preserve text, icons, and positions for a recolor. For a full redesign with fixed geometry, see the [design guide](design.md) for typography, symbols, and vector layers.
-- Screenshots confirm that Laguna and Lido 76 rendered in Playground on the same 81-key Cherry layout with font 26. Use `--base assets/lido-76.json` for the second model. Other profiles and physical print quality remain unverified.
+- On 2026-12-17 the user confirmed successful import and visual rendering in Yuzu Playground for all four v0.6.0 Cherry examples, including their novelties. Recheck revised artwork separately. Use `--base assets/lido-76.json` for the original Lido reference. Rebuild Laguna, Lido 76 and After Rain from the default base and Night Ferry with `--layout ansi-108`. Other profiles and physical print quality remain unverified.
 - Treat legend language, symbol mapping, and ANSI/ISO geometry separately. Lido 76 uses some Italian legends with US punctuation. Clarify ambiguous requests that affect physical keys.
 
 For languages, sublegends, font or icon evidence, and catalog upgrades, consult the [Yuzu reference](yuzu-reference.md). Match IDs offline. Do not infer printed legends or font coverage from metadata alone.
@@ -65,7 +65,7 @@ python scripts/yuzu.py validate laguna.json --same-layout assets/example.json
 
 Use a fresh output path. The generator refuses to overwrite files. For changes beyond the recipe format, edit a copy and keep IDs synchronized across `layoutKeys`, `keys`, and `keyTemplates`. Preserve unknown fields and existing font and template references. Avoid guessing IDs.
 
-For presets, validate with `--layout` and the selected mode. For custom exports, use `--same-layout BASE`. For color-only changes use `--recolor-of BASE` to protect all non-color fields except name and author. For a compatibility kit, first generate the comparison base with a name-only recipe and the same layout and mode so both files include the same spares. Laguna also changes the Esc text, so use the layout check for that example. Keep the base, layout and mode with the recipe for reproducibility.
+For presets, validate with `--layout` and the selected mode. For custom exports, use `--same-layout BASE`. For color-only changes use `--recolor-of BASE` to protect all non-color fields except name and author. For a compatibility kit, first generate the comparison base with a name-only recipe and the same layout and mode so both files include the same spares. The compact example above also changes the Esc text, so use the layout check for that example. Keep the base, layout and mode with the recipe for reproducibility.
 
 ## Interpret validation results
 
