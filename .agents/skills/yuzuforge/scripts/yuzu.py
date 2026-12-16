@@ -11,7 +11,7 @@ from design_checks import find_swatches, inspect_layers, palette_report
 from print_checks import material_name, print_review
 from novelties import apply_novelties
 
-VERSION = "0.6.0"
+VERSION = "0.7.0"
 PRESETS = (*EXTRAS, "universal-kit")
 MODES = ("exact-fit", "compatibility-kit")
 ASSETS = Path(__file__).resolve().parents[1] / "assets"
@@ -266,6 +266,7 @@ def generate(data, recipe, icons_path=None, board_count=None):
     material_name(recipe.get("material", "PBT"))
     require(not set(recipe) - {"name", "author", "language", "sublegends", "font", "palette", "overrides",
                                "novelties", "noveltyMode", "noveltyKeys", "noveltyArt",
+                               "noveltyTheme", "noveltyDetail", "noveltyDetails", "noveltyLight",
                                "noveltyInk", "noveltyAccent", "material"}, "unknown recipe fields")
     data["name"] = recipe["name"]
     for field in ("author", "language"):

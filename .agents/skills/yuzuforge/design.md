@@ -1,5 +1,7 @@
 # Redesigning a keycap set
 
+Before designing or revising artwork, read the [artwork guide](artwork.md) and apply its final review.
+
 Choose colors for backgrounds, text, modifiers, and accents. Pick a recurring motif. Try it on a 1u key, a dual legend, a wide modifier, and the spacebar. Keep key functions recognizable. Preserve symbol mappings and layer order unless the design calls for remapping.
 
 ## Replace legends in a recipe

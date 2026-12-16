@@ -1,5 +1,7 @@
 """Regression tests for density, artwork and spare placement."""
 from copy import deepcopy
+import json
+import math
 from pathlib import Path
 import sys
 import unittest
@@ -11,6 +13,34 @@ from novelties import select
 
 
 class NoveltyTests(unittest.TestCase):
+    def test_original_dense_artwork_round_trip(self):
+        # A six-color diamond mosaic and a finely sampled monochrome wave.
+        colors = ["GR002", "BL013", "GN006", "YW001", "BN020", "YW019"]
+        mosaic = []
+        for row in range(-2, 3):
+            for col in range(-2, 3):
+                if abs(row) + abs(col) <= 2:
+                    mosaic.append(dict(x=9.625 + col * 2, y=-1.35 + row * 2,
+                                       lockX="left", colorId=colors[len(mosaic) % len(colors)],
+                                       vectDef="M5 0L10 5L5 10L0 5Z",
+                                       vectViewbox="0 0 10 10", vectScale=8))
+        wave = "M0 50" + "".join(
+            f"L{i / 2:.6f} {50 + 25 * math.sin(i * math.pi / 80):.6f}"
+            for i in range(1, 641)
+        ) + "L320 90L0 90Z"
+        self.assertGreater(len(wave), 11689)
+        art = {"BGN001": mosaic,
+               "BGN057": [dict(x=21.53, y=-1.35, lockX="left", colorId="GR001",
+                               vectDef=wave, vectViewbox="0 0 320 100", vectScale=45)]}
+        recipe = dict(name="Geometry test", novelties=2, noveltyKeys=list(art),
+                      noveltyArt=art, overrides={"BGN001": {"cap": "GR001"}})
+        result = json.loads(json.dumps(yuzu.generate(yuzu.catalog("example"), recipe)))
+        self.assertEqual(yuzu.validate(result), [])
+        for uid, expected in art.items():
+            layers = result["keys"][uid]["layers"]
+            self.assertEqual([{k: v for k, v in layer.items() if k != "id"}
+                              for layer in layers], expected)
+
     def test_density(self):
         for preset, counts in zip(yuzu.PRESETS, [(3, 7, 13), (3, 8, 15), (4, 10, 18),
                                                   (4, 10, 19), (5, 12, 22), (5, 13, 23),

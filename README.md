@@ -50,7 +50,7 @@ The agent handles color matching, file generation, and validation. It saves a re
 
 ## How much artwork do you want?
 
-> **You** · Give my Athena75 a mountain theme with Bold novelties. Use illustrations without words and put a sunrise on the spacebar.
+> **You** · Give my 81-key board a mountain theme with Bold novelties. Use illustrations without words and put a sunrise on the spacebar.
 
 [Alpenglow](examples/alpenglow.json) puts 18 illustrated caps on the 81-key board. The compass arrows, alpine ridges and trees are drawn directly in the design. Keep the [recipe](examples/alpenglow.recipe.json) for revisions.
 
@@ -59,6 +59,14 @@ Choose **None**, **Subtle**, **Balanced** or **Bold**. On this board that means 
 - **Integrated** puts the artwork on the keyboard.
 - **Extras** leaves the keyboard intact and adds illustrated alternatives.
 - **Both** puts the artwork on the keyboard and supplies the standard caps as extras.
+
+## How detailed should the artwork be?
+
+> **You** · Give my Athena75 a space theme with a medium number of illustrated keys. Put the most detail on Enter, Backspace and the spacebar.
+
+[Orbita 80](examples/orbita-80.json) uses the [80-key Athena75 layout](examples/athena75.base.json). Ten integrated novelties include a lunar landing, a rocket and a planetary panorama. The [recipe](examples/orbita-80.recipe.json) keeps the arrow keys simple.
+
+Ask for **Minimal** silhouettes, **Detailed** symbols, **Illustrated** scenes or **Experimental** wave patterns. You can mix treatments across keys without changing how many caps are decorated. The built-in themes are alpine and orbital. For a different theme, ask the agent to draw original vector artwork.
 
 ## What else can I ask?
 

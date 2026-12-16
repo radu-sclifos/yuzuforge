@@ -8,7 +8,13 @@ description: Generate, edit, and validate Yuzu Keycaps JSON from reference layou
 
 Use Python 3.9+ with the standard library. Resolve scripts and assets relative to this skill. Save recipes and exports in the user's workspace, separate from bundled assets. Write code and documentation in English. Keep legends in the language requested for the design.
 
-For themes, palettes, or variants, follow the [art direction guide](art-direction.md). Select real catalog IDs with `python scripts/yuzu.py swatches FCF8ED --on GN009 --min-contrast 4.5`. For validation alone, skip design work.
+## When to read the artwork guide
+
+Before planning a new creative set or creating, choosing, changing or reviewing any illustration, icon, pattern or novelty, **read [artwork.md](artwork.md)**. This includes single-key edits, built-in themes, detached extras and requests for better artwork. Also read it when color, size, material or placement changes affect an illustration's legibility or printability. Apply its core workflow and final review. When in doubt, read it.
+
+Skip it for purely mechanical tasks such as packaging, schema checks or layout edits that leave artwork unaffected. If the guide is already in context, apply it without rereading. Reopen it after context loss.
+
+For themes, palettes, or variants, follow the [art direction guide](art-direction.md). Select real catalog IDs with `python scripts/yuzu.py swatches FCF8ED --on GN009 --min-contrast 4.5`. For validation alone, report findings without redesigning.
 
 ## Work through conversation
 
@@ -23,11 +29,11 @@ Resolve the requested material first (default PBT). Record it in the recipe as `
 
 ## Keep generation lightweight
 
-Use the CLI and a compact recipe. Read only the guide relevant to the requested change. Query catalogs and layouts locally, returning only matching IDs, selected layers, counts, or warnings. Generate repeated overrides in code. Keep full JSON in files and link the export in chat. Skip local previews unless requested.
+Prioritize a complete, high-quality result over token savings. Read every relevant guide. Use the CLI and a compact recipe. Query catalogs and layouts locally, returning only matching IDs, selected layers, counts, or warnings. Generate repeated overrides in code. Keep full JSON in files and link the export in chat. Skip local previews unless requested.
 
 ## Novelties
 
-For new creative sets default to Subtle, integrated, image-only novelties unless the user specifies otherwise. Add words only by explicit request. Compose distinct scenes or motifs across wide caps. For recolors, validation and revisions preserve existing artwork. Read [novelties](novelties.md) for density, theme-specific vector layers and detached alternatives. Explicitly set the recipe level for new artwork.
+For new creative sets default to Subtle, integrated, image-only novelties unless the user specifies otherwise. Add words only by explicit request. Compose distinct scenes or motifs across wide caps. For recolors, validation and revisions preserve existing artwork. Read [novelties](novelties.md) for density, theme-specific vector layers and detached alternatives. Set density separately from detail. For mixed complexity, use `noveltyDetail` and per-key `noveltyDetails`. Prefer illustrated scenes on Enter, Backspace and Space, and clear directional arrows. Use the supplied model export before a generic size preset.
 
 ## Choose a base
 

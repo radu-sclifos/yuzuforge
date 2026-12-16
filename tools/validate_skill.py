@@ -9,7 +9,7 @@ from package_skill import SKILL
 
 
 def validate(root: Path):
-    for path in ("SKILL.md", "LICENSE", "agents/openai.yaml", "scripts/yuzu.py",
+    for path in ("SKILL.md", "artwork.md", "LICENSE", "agents/openai.yaml", "scripts/yuzu.py",
                  "assets/example.json", "assets/fonts.json", "assets/icons.json"):
         file = root / path
         if not file.is_file() or not file.stat().st_size:
@@ -19,6 +19,8 @@ def validate(root: Path):
     match = re.match(r"\A---\n(.*?)\n---\n(.+)", text, re.S)
     if not match or not match[2].strip():
         raise ValueError("SKILL.md requires YAML front matter and instructions")
+    if "](artwork.md)" not in match[2]:
+        raise ValueError("SKILL.md must link directly to the artwork guide")
     meta = yaml.safe_load(match[1])
     if not isinstance(meta, dict) or meta.get("name") != root.name:
         raise ValueError("Skill name must match the directory")

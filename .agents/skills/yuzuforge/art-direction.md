@@ -1,5 +1,7 @@
 # Art direction
 
+Before designing or revising artwork, read the [artwork guide](artwork.md) and apply its final review.
+
 ## Translate a brief into a design
 
 Write a short working brief before choosing IDs. Identify the subject, lighting, and one recognizable detail. Record what must stay fixed, including layout, language, specific keys, required colors, and whether legends may change. For an open brief, choose a direction and state the assumption. Avoid adding symbols, translations, or graphics to a color-only request.

@@ -1,8 +1,9 @@
-"""Plan novelty caps on the main board and render original alpine artwork."""
+"""Plan novelty caps on the main board and render original artwork."""
 from copy import deepcopy
 
 from compatibility import arrange_spares
 from design_checks import contrast
+from illustration import DETAILS, THEMES, GLINT, bands, orbital, vector
 
 COUNTS = {61: (3, 7, 13), 68: (3, 8, 15), 81: (4, 10, 18),
           87: (4, 10, 19), 100: (5, 12, 22), 104: (5, 13, 23), 108: (5, 13, 23)}
@@ -43,9 +44,7 @@ def alpine(key, width, ink, accent):
     layers = []
 
     def draw(path, dx=0, height=6, color=ink, span=100):
-        layers.append(dict(x=round(center + dx, 3), y=-1.35, lockX="left", colorId=color,
-                           vectDef=path, vectViewbox=f"0 0 {span} 100",
-                           vectScale=round(height / 0.1905, 3)))
+        layers.append(vector(center, path, height, color, span, dx))
 
     if label == "space" and width >= 4:
         draw(SUN, height=6.6, color=accent)
@@ -53,8 +52,6 @@ def alpine(key, width, ink, accent):
             draw(RIDGE, side * 13, 6, span=261)
             draw(PINE, side * 25, 5)
             draw(STAR, side * 31, 3, accent)
-    elif label.startswith("arrow-"):
-        draw(needle(label[6:]), height=6.8)
     elif label == "enter" and width >= 2:
         # One continuous scene. Reverse-wound windows reveal the cap color.
         draw(
@@ -130,6 +127,35 @@ def select(board, level, targets):
     return [by_id[uid] for uid in list(order)[:count]]
 
 
+def render(key, width, theme, detail, ink, accent, light):
+    label = key["labelId"]
+    center = width * 9.525 + 0.1
+    if label.startswith("arrow-"):
+        return [vector(center, needle(label[6:]), 6.8, ink)]
+    if detail == "experimental":
+        return bands(center, width, ink, accent, light)
+    if detail == "minimal":
+        symbol = SYMBOLS.get(label, PEAK) if theme == "alpine" else GLINT
+        if width >= 1.75:
+            distance = width * 5
+            return [vector(center, symbol, 6, ink)] + [
+                vector(center, "M0 42H180V58H0Z", 3, ink, 180, sign * distance)
+                for sign in (-1, 1)]
+        return [vector(center, symbol, 6, ink)]
+    if theme == "orbital":
+        return orbital(label, width, ink, accent, light, detail == "illustrated")
+    layers = alpine(key, width, ink, accent)
+    if detail == "illustrated":
+        # Add framing only where the physical key leaves enough clear space.
+        edge = width * 9.525 - 6.5
+        for sign in (-1, 1):
+            if all(abs(layer["x"] - center - sign * edge) >
+                   float(layer["vectViewbox"].split()[2]) * layer["vectScale"] * .0009525 + 2
+                   for layer in layers):
+                layers.append(vector(center, GLINT, 2.7, light, dx=sign * edge))
+    return layers
+
+
 def apply_novelties(data, recipe, sizes, colors, board_count=None):
     keys = data["layoutKeys"]
     board = keys[:board_count]
@@ -139,30 +165,54 @@ def apply_novelties(data, recipe, sizes, colors, board_count=None):
     targets = recipe.get("noveltyKeys", [])
     chosen = select(board, recipe.get("novelties", "subtle"), targets)
     art = recipe.get("noveltyArt", {})
-    if not isinstance(art, dict) or art.keys() - {k["id"] for k in chosen}:
+    selected = {k["id"] for k in chosen}
+    if not isinstance(art, dict) or art.keys() - selected:
         raise ValueError("noveltyArt must target selected keys")
-    for field in ("noveltyInk", "noveltyAccent"):
+    theme = recipe.get("noveltyTheme", "alpine")
+    detail = recipe.get("noveltyDetail", "detailed")
+    overrides = recipe.get("noveltyDetails", {})
+    if theme not in THEMES or detail not in DETAILS:
+        raise ValueError(f"expected noveltyTheme in {THEMES} and noveltyDetail in {DETAILS}")
+    if not isinstance(overrides, dict) or overrides.keys() - selected:
+        raise ValueError("noveltyDetails must target selected keys")
+    if any(v not in DETAILS for v in overrides.values()) or overrides.keys() & art.keys():
+        raise ValueError("invalid noveltyDetails or conflict with noveltyArt")
+    for field in ("noveltyInk", "noveltyAccent", "noveltyLight"):
         if field in recipe and (not isinstance(recipe[field], str) or recipe[field] not in colors):
             raise ValueError(f"{field}: expected a catalog color ID")
     start = len(keys)
     for i, key in enumerate(chosen, 1):
         uid = key["id"]
         original = data["keys"][uid]
-        decorated = deepcopy(original)
+        decorated = original.copy()
         if uid in art:
             layers = deepcopy(art[uid])
             if not isinstance(layers, list) or not layers or not all(isinstance(l, dict) for l in layers):
                 raise ValueError(f"{uid}: expected nonempty noveltyArt layers")
         else:
-            default = original["layers"][0]["colorId"] if original["layers"] else "OG024"
             bg = original["colorId"]
-            if isinstance(bg, str) and bg in colors and not original["layers"]:
-                default = max(("OG024", "GR001"), key=lambda c: contrast(colors[c], colors[bg]))
+            if not isinstance(bg, str) or bg not in colors:
+                raise ValueError(f"{uid}: unknown cap color")
+            if original["layers"]:
+                first = original["layers"][0]
+                default = first.get("colorId") if isinstance(first, dict) else None
+                if not isinstance(default, str) or default not in colors:
+                    raise ValueError(f"{uid}.layers[0].colorId: expected a catalog color ID")
+            else:
+                candidates = ("GR002", "GR001") if theme == "orbital" else ("OG024", "GR001")
+                default = max(candidates, key=lambda c: contrast(colors[c], colors[bg]))
             ink = recipe.get("noveltyInk", default)
-            accent = recipe.get("noveltyAccent", ink)
-            if "noveltyAccent" in recipe and isinstance(bg, str) and bg in colors and contrast(colors[accent], colors[bg]) < 3:
-                accent = ink
-            layers = alpine(key, sizes[key["sizeId"]]["width"], ink, accent)
+
+            def secondary(field):
+                if field not in recipe:
+                    return ink
+                value = recipe[field]
+                return value if contrast(colors[value], colors[bg]) >= 3 else ink
+
+            accent = secondary("noveltyAccent")
+            light = secondary("noveltyLight")
+            layers = render(key, sizes[key["sizeId"]]["width"], theme,
+                            overrides.get(uid, detail), ink, accent, light)
         decorated["layers"] = layers
         for j, layer in enumerate(layers):
             layer["id"] = f"NV{uid}L{j}"
