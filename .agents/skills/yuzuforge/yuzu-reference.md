@@ -13,7 +13,15 @@ Use the bundled snapshot offline for normal requests. Consult this guide when ha
 
 The [JSON guide](https://yuzukeycaps.com/dev/json) and [type definitions](https://yuzukeycaps.com/dev/ts) describe the public file format. Use [import checks](validation.md) for files relying on defaults. A file can omit individual designs and leave `keyTemplates` empty. Yuzu resolves the missing designs on import. Do not assign arbitrary template IDs.
 
-The official example uses font ID 25. Bigne, Laguna, and Lido 76 use 26. Neither observation establishes a family name or script coverage. Retain the source ID unless an export establishes a replacement. No public font catalog was listed at review time.
+## Fonts and icons
+
+Use `font` globally or on a key to change its remaining text layers. Key settings win. Explicit replacement `layers` are final. Use an exact name (case insensitive) from [the curated picker](assets/fonts.json) or a positive numeric ID from an export. Preserve the source for recolors. The 93 names come from Playground's category cards on 2026-12-15. Card numbers are candidates pending export verification. Bigne matches ProximaNovaSoft Semibold (26). The official example uses 25. Verify new mappings and glyph coverage in Playground. Google Fonts styles require their own export IDs.
+
+```json
+{"name":"Signal","font":"ProximaNovaSoft Semibold","overrides":{"BGN001":{"icon":{"layer":"L001","collection":"Bigne","name":"arrow-up","scale":30}}}}
+```
+
+An icon replaces one layer in place, retaining its color and coordinates. Existing vectors inherit scale. When replacing text, supply a positive scale (approximate percentage of 1u height) and check centering, especially for left-aligned text. Use full layers for multi-path novelties. The default [collection](assets/icons.json) reuses Bigne artwork. Pass `--icons PATH` to substitute a local collection map with the same structure. In the source workspace, prefer `build/research/v0.4.0/icons.json` for requests such as `Yuzu Defaults` / `arrow-up` when available. It contains 384 entries in 11 collections. Keep the two Trashcons groups distinct. The cache is optional and excluded from distribution.
 
 [Legend symbols](https://yuzukeycaps.com/dev/symbols) are text. The four arrow entries in the label snapshot have empty content. Use real vector data from exports or original paths for icons. Store path data in `vectDef` and the viewbox in `vectViewbox`. Keep the order of per-key layers, which print bottom first.
 
@@ -31,6 +39,8 @@ The [Configuration API](https://yuzukeycaps.com/dev/api) lists public, read-only
 | [Colors](https://yuzukeycaps.com/api/dev/colors) | colors.json |
 | [Layouts](https://yuzukeycaps.com/api/dev/layouts) | layouts.json, an index without key coordinates |
 | [Creations](https://yuzukeycaps.com/api/dev/creations) | creations.json, design summaries |
+
+Maintenance reminder: review the portal quarterly (next review 2027-03-16) or after an import regression. Record the review date and advance the reminder. The endpoint list matched on 2026-12-16. Skip network checks during routine generation.
 
 1. Check the current portal for contract changes and any new font, icon, or template resources. Fetch only documented endpoints into an ignored staging directory under `build/`. Keep the existing snapshot intact on network or JSON failures.
 2. Reject error objects even on HTTP success. Expect an object for sizes and arrays for the other listed resources. Compare field types and IDs, inspect removals and changed meanings, and review sublegend IDs separately in the JSON guide.

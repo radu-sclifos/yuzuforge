@@ -85,3 +85,31 @@ class PlaygroundTests(unittest.TestCase):
             self.assertIn("2 keys", result.stdout)
             self.assertEqual(subprocess.run(args + ["--strict"], capture_output=True).returncode, 1)
             self.assertEqual(path.read_text(encoding="utf8"), payload)
+
+    def test_font_precedence(self):
+        yuzu.generate(self.base, {"name": "Fonts", "font": "proximanovasoft bold",
+                                  "overrides": {"BGN001": {"font": 26}}})
+        self.assertEqual(self.base["keys"]["BGN001"]["layers"][0]["textFontId"], 26)
+        text, vector = self.base["keys"]["BGN028"]["layers"]
+        self.assertEqual(text["textFontId"], 25)
+        self.assertNotIn("textFontId", vector)
+        yuzu.validate(self.base)
+
+    def test_icon_swap(self):
+        icon = {"collection": "Bigne", "name": "arrow-up", "layer": "L001", "scale": 30}
+        original = copy.deepcopy(self.base)
+        yuzu.generate(self.base, {"name": "Signal", "overrides": {"BGN001": {"icon": icon}}})
+        layer = self.base["keys"]["BGN001"]["layers"][0]
+        self.assertEqual(layer["vectScale"], 30)
+        self.assertNotIn("textLabel", layer)
+        self.assertEqual(layer["vectDef"], original["keys"]["BGN071"]["layers"][0]["vectDef"])
+        yuzu.same_layout(self.base, original)
+        yuzu.validate(self.base)
+
+    def test_invalid_artwork(self):
+        icon = {"collection": "Bigne", "name": "arrow-up", "layer": "L001"}
+        for edit in [{"font": False}, {"font": "Unknown family"}, {"icon": icon},
+                     {"icon": dict(icon, name="missing", scale=30)},
+                     {"icon": dict(icon, scale=30), "text": {"L001": "Esc"}}]:
+            with self.subTest(edit=edit), self.assertRaises(ValueError):
+                yuzu.generate(copy.deepcopy(self.base), {"name": "Invalid", "overrides": {"BGN001": edit}})

@@ -45,6 +45,8 @@ Save a JSON recipe for each variant. This example replaces orange legends with l
 }
 ```
 
+For named fonts or icon swaps, use the [recipe options](yuzu-reference.md#fonts-and-icons). Query only matching entries in `assets/fonts.json` or `assets/icons.json`.
+
 Only `name` is required. The base supplies `author` unless overridden. Palette substitutions apply simultaneously to original keycap and layer colors. Overrides then set `cap` for the keycap, `legend` for every layer, and `text` for specific text layer IDs.
 
 ```sh

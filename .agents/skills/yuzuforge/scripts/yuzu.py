@@ -231,9 +231,35 @@ def validate(data, min_contrast=3.0, *, playground=False):
     return warnings
 
 
-def generate(data, recipe):
+def resolve_font(value, fonts):
+    if type(value) is int and value > 0:
+        return value
+    require(string(value), "font: expected a name or positive export ID")
+    matches = [f["id"] for f in fonts if f["name"].casefold() == value.strip().casefold()]
+    require(len(matches) == 1, f"unknown or ambiguous font: {value}")
+    return matches[0]
+
+
+def replace_icon(cap, spec, icons, uid):
+    check(spec, uid + ".icon", layer=string, collection=string, name=string)
+    require(not set(spec) - {"layer", "collection", "name", "scale"}, f"{uid}: unknown icon option")
+    target = next((l for l in cap["layers"] if l["id"] == spec["layer"]), None)
+    require(target is not None, f"{uid}: unknown icon layer")
+    group = icons.get(spec["collection"])
+    require(isinstance(group, dict), f"{uid}: unknown icon collection, check --icons")
+    vector = group.get(spec["name"])
+    check(vector, uid + ".icon artwork", vectDef=string, vectViewbox=viewbox)
+    scale = spec.get("scale", target.get("vectScale"))
+    require(positive(scale), f"{uid}: provide a positive icon scale when replacing text")
+    if "textLabel" in target:
+        for field in ("textLabel", "textFontId", "textSize", "textAlign", "alignX"):
+            target.pop(field, None)
+    target.update(vectScale=scale, vectDef=vector["vectDef"], vectViewbox=vector["vectViewbox"])
+
+
+def generate(data, recipe, icons_path=None):
     check(recipe, "recipe", name=string)
-    require(not set(recipe) - {"name", "author", "language", "sublegends", "palette", "overrides"}, "unknown recipe fields")
+    require(not set(recipe) - {"name", "author", "language", "sublegends", "font", "palette", "overrides"}, "unknown recipe fields")
     data["name"] = recipe["name"]
     for field in ("author", "language"):
         if field in recipe:
@@ -246,6 +272,10 @@ def generate(data, recipe):
     require(isinstance(palette, dict) and isinstance(overrides, dict), "expected palette and overrides objects")
     missing = overrides.keys() - data["keys"].keys()
     require(not missing, f"unknown keys: {missing}")
+    fonts = catalog("fonts") if "font" in recipe or any(
+        isinstance(e, dict) and "font" in e for e in overrides.values()) else []
+    default_font = resolve_font(recipe["font"], fonts) if "font" in recipe else None
+    icons = None
     used = set()
     for uid, cap in data["keys"].items():
         for obj in [cap, *cap["layers"]]:
@@ -253,22 +283,34 @@ def generate(data, recipe):
             used.add(old)
             obj["colorId"] = palette.get(old, old)
         edit = overrides.get(uid, {})
-        require(isinstance(edit, dict) and not set(edit) - {"cap", "legend", "text", "layers"},
+        require(isinstance(edit, dict) and not set(edit) - {"cap", "legend", "text", "layers", "font", "icon"},
                 f"invalid override for {uid}")
         if "cap" in edit:
             cap["colorId"] = edit["cap"]
         if "layers" in edit:
             require(isinstance(edit["layers"], list), f"{uid}.layers: expected array")
-            require(not ({"legend", "text"} & edit.keys()), f"{uid}: layers conflicts with legend/text")
+            require(not ({"legend", "text", "font", "icon"} & edit.keys()), f"{uid}: layers conflicts with legend/text/font/icon")
             cap["layers"] = deepcopy(edit["layers"])
             continue
         if "legend" in edit:
             require(cap["layers"], f"{uid} has no legend")
             for layer in cap["layers"]:
                 layer["colorId"] = edit["legend"]
+        if "icon" in edit:
+            if icons is None:
+                icons = read(icons_path) if icons_path else catalog("icons")
+                require(isinstance(icons, dict), "expected an icon collection map")
+            replace_icon(cap, edit["icon"], icons, uid)
         texts = edit.get("text", {})
         targets = {l["id"]: l for l in cap["layers"] if "textLabel" in l}
         require(isinstance(texts, dict) and not texts.keys() - targets.keys(), f"unknown text layer for {uid}")
+        font = default_font
+        if "font" in edit:
+            require(targets, f"{uid}: no text layers for font")
+            font = resolve_font(edit["font"], fonts)
+        if font is not None:
+            for layer in targets.values():
+                layer["textFontId"] = font
         for lid, value in texts.items():
             targets[lid]["textLabel"] = value
     require(not palette.keys() - used, f"unused palette sources: {palette.keys() - used}")
@@ -289,6 +331,7 @@ def main():
     val.add_argument("--same-layout", type=Path, help="compare IDs, labels, sizes, rows and positions")
     val.add_argument("--recolor-of", type=Path, help="allow only colors, name and author to change")
     gen = commands.add_parser("generate")
+    gen.add_argument("--icons", type=Path, help="local vector collection JSON")
     gen.add_argument("recipe", type=Path)
     gen.add_argument("output", type=Path)
     source = gen.add_mutually_exclusive_group()
@@ -319,7 +362,7 @@ def main():
             else:
                 data = read(args.base or ASSETS / "example.json")
             validate(data)
-            generate(data, read(args.recipe))
+            generate(data, read(args.recipe), args.icons)
         playground = args.action == "validate" and args.playground
         warnings = validate(data, args.min_contrast, playground=playground)
         if args.action == "validate" and args.layout:
