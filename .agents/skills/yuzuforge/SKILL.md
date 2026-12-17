@@ -1,7 +1,7 @@
 ---
 name: yuzuforge
 license: MIT
-description: Generate, edit, and validate Yuzu Keycaps JSON from reference layouts. Use for YUZU Playground art direction, keyboard model lookup, kit coverage, optional case matching, language and sublegend IDs, novelties, vector icons, ANSI 60%, 65%, 75%, TKL, 96%, 104/108, and compatibility kits, layout and contrast checks.
+description: Generate, edit, and validate Yuzu Keycaps JSON from reference layouts. Use for YUZU Playground art direction, keyboard model lookup, kit coverage, optional case matching, language and sublegend IDs, novelties, organic drawing, image-assisted vectorization, vector icons, ANSI 60%, 65%, 75%, TKL, 96%, 104/108, and compatibility kits, layout and contrast checks.
 ---
 
 # YuzuForge
@@ -12,7 +12,9 @@ Use Python 3.9+ with the standard library. Resolve scripts and assets relative t
 
 Before planning a new creative set or creating, choosing, changing or reviewing any illustration, icon, pattern or novelty, **read [artwork.md](artwork.md)**. This includes single-key edits, built-in themes, detached extras and requests for better artwork. Also read it when color, size, material or placement changes affect an illustration's legibility or printability. Apply its core workflow and final review. When in doubt, read it.
 
-For custom vectors, use the [drawing helpers](artwork.md#drawing-helpers) for repeated geometry, curves, transformations and cutouts. Choose the composition freely. Keep hand-drawn paths when simpler or more expressive. Skip the helpers for unrelated work.
+For organic subjects, freehand strokes or image-assisted designs, read [organic-art.md](organic-art.md). Honor explicit workflow choices. Automatically use image generation followed by vectorization for complex illustrations requested to a particularly high standard, including artwork outside novelties. Apply this to the requested artwork only. For multiple motifs, consider [sprite sheets](organic-art.md#sprite-sheets) before generating images. Favor the best composition and detail over fewer calls. Reuse accepted vectors for recolors. When image tools are unavailable, disclose that and use direct vector drawing where possible. Keep vector-only and offline requests image-free.
+
+Design from the user's brief first. The [drawing helpers](artwork.md#drawing-helpers) and [advanced toolkit](vector-tools.md) are optional, even when they support the requested effect. Use, combine or bypass them freely. Choose original paths, custom algorithms or other available techniques when they best serve the design. Preserve the final paths in the recipe and apply the same Yuzu validation and print checks regardless of technique.
 
 Skip it for purely mechanical tasks such as packaging, schema checks or layout edits that leave artwork unaffected. If the guide is already in context, apply it without rereading. Reopen it after context loss.
 
@@ -27,7 +29,9 @@ For themes, palettes, or variants, follow the [art direction guide](art-directio
 - Accept natural language. Infer the preset, mode, colors, and edits from the request and previous turns. Ask only for details that materially affect the result and cannot be inferred. Use familiar key names and sizes in questions.
 - Run the bundled Python tools yourself. Create the recipe, generate the export, check the result, and fix errors you introduced before delivery. Keep commands, flags, logs, and recipe syntax out of normal replies unless requested. If execution is unavailable, state which checks remain unverified.
 - For follow-ups, start from the latest accepted design or its recipe with the same base. Preserve unrelated choices and compare the changed keys against the request. Save revisions separately.
-- Lead with a link to the importable design JSON. On first delivery introduce the concept, explain key choices and mention Playground's **Export/Import JSON**. On revisions summarize changes and checks without repeating onboarding. For validation only, report findings and remedies without editing. Keep the recipe available.
+- Lead with a link to the importable design JSON. After generation, describe the finished set in a short, natural paragraph (usually 3-5 sentences). Ground it in the final export. Connect the concept to the palette and one or two distinctive details on specific keys. Explain how those choices serve the brief. Distinguish intended artwork from a rendering you actually inspected.
+- Offer one or two practical suggestions only when they would help with this particular set, such as which detached caps to pair for a quieter look. Explain the effect. Otherwise omit advice entirely, including the heading. Always report concrete risks and remedies separately.
+- On first delivery mention Playground's **Export/Import JSON**. On revisions focus on what changed and the checks performed. For validation only, report findings and remedies without editing. Keep the recipe available.
 - State significant assumptions, checks and concrete risks in plain language. For uncertain fit, explain what the kit covers and offer an optional photo or model check. Avoid routine purchase warnings. Flag specific mismatches clearly.
 
 ## Review every design for production

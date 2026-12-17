@@ -76,6 +76,18 @@ Ask for **Minimal** silhouettes, **Detailed** symbols, **Illustrated** scenes or
 
 If you know your exact keyboard layout, attach its Yuzu export. Two boards sold as 75% can have different Shift keys or bottom rows.
 
+For more elaborate artwork, describe how the shapes should move or fit together. Your agent can use the [advanced vector toolkit](.agents/skills/yuzuforge/vector-tools.md) to taper a ribbon, repeat petals around a center or cut a crescent out of a disk.
+
+> Draw a crescent moon on Enter with a trail of four stars curving toward the upper right. Keep the lettering on the other keys.
+
+## Softer illustrations
+
+> Draw a sleepy fox curled up across the spacebar. Give it a different pose on Enter. Use only hand-drawn vectors.
+
+Ask for **direct vectors**, **image generation followed by vectorization**, or leave the choice to the agent. For highly polished, complex illustrations, automatic mode uses an available image generator and turns the artwork into printable vector shapes. This can consume additional image generation credits. Without image tools, the agent can draw directly with smooth curves and variable-width strokes. The exported JSON remains self-contained.
+
+Your agent can generate related illustrations together on a **sprite sheet** and extract them individually. A detailed scene can still get its own image. For a recolor, the agent can reuse the existing artwork without generating another image.
+
 ## Starting from your keyboard
 
 A single prompt is enough. If you want help choosing, ask for a short design brief and fill in only the parts you care about.

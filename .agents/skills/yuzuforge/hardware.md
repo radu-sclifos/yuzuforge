@@ -11,6 +11,7 @@ Offer the unanswered parts as an editable list in the user's language. Keep the 
 
 **Art direction**
 - Theme or inspiration, favorite colors, colors to avoid and style
+- Illustration method (optional): automatic, direct vector drawing, or generate an image and convert it to printable shapes
 - Optional Case Matching (coordinate with the keyboard body using a photo or color)
 
 **Legends and material**

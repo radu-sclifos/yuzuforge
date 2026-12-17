@@ -15,6 +15,8 @@ A novelty is one decorated physical cap, even when it has several layers. For a 
 
 Use a nonnegative integer for an exact quantity. Other counts use approximately 5%, 12%, or 22%. Preset kits count the main board only. For a custom base with loose extras, specify an exact count and explicit board IDs.
 
+For premium complex artwork or an explicit image request, follow the [image-assisted workflow](organic-art.md). A workflow choice never changes the requested count or placement.
+
 ## Recipe
 
 ```json

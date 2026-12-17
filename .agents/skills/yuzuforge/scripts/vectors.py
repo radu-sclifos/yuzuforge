@@ -57,8 +57,7 @@ class Shape(NamedTuple):
         return "".join(parts)
 
 
-def draw(start, *segments):
-    """Start at (x,y). Each tuple is a line (2 values), quadratic (4) or cubic (6)."""
+def _segments(start, segments):
     if len(start) != 2 or not segments:
         raise ValueError("expected a start point and at least one segment")
     result = []
@@ -67,9 +66,15 @@ def draw(start, *segments):
             raise ValueError("expected 2, 4 or 6 coordinates")
         values = tuple(map(_number, coords))
         result.append(tuple(zip(values[::2], values[1::2])))
+    return tuple(result)
+
+
+def draw(start, *segments):
+    """Start at (x,y). Each tuple is a line (2 values), quadratic (4) or cubic (6)."""
+    result = _segments(start, segments)
     if len(result) == 2 and len(result[1]) == 1:
         raise ValueError("a single line has no fill")
-    return Shape((tuple(result),))
+    return Shape((result,))
 
 
 def combine(*shapes):

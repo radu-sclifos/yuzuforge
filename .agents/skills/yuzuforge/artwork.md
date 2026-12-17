@@ -10,6 +10,10 @@ Read the core workflow and final review for every artwork task. Use the techniqu
 4. For a focal key, consider at least two arrangements mentally. Choose the one that reads best at actual size, uses the available width and fits the set. Block out the silhouette, then add only details that change recognition, movement or depth.
 5. Study references for technique only. Never copy third-party paths, distinctive arrangements, library IDs or entire designs. Keep references private. Create fresh geometry for the user's theme. If a built-in motif conflicts with the brief, supply original layers for every affected key.
 
+## Gesture and character
+
+For living subjects, soft forms and illustrated scenes, follow [organic drawing](organic-art.md). Decide what the subject is doing before choosing shapes. Vary pose, weight, gaze, expression and framing across focal keys. Preserve identity through proportions, signature features and ink treatment. Avoid repeatedly stamping the same head with different props unless repetition is intentional. A portrait on Esc, a forward lean on Enter and a resting pose across Space can belong to one coherent set. Retain exact geometry for mechanical subjects, intentional grids and directional cues.
+
 ## Scale and composition
 
 | Surface | Approach |
@@ -25,7 +29,7 @@ For example, on a river-themed Enter, a bridge can follow the width, one arch ca
 
 ## Drawing helpers
 
-Use [vectors.py](scripts/vectors.py) from a working Python script with the skill's `scripts` directory on the import path. Build geometry in local units, then use `illustration.vector` to place each ink in millimeters. Save the resulting layer dictionaries in the recipe. No imports or extra fields go into Playground JSON.
+To use the optional [vectors.py](scripts/vectors.py) helpers, run a working Python script with the skill's `scripts` directory on the import path. Build geometry in local units, then use `illustration.vector` to place each ink in millimeters. Save the resulting layer dictionaries in the recipe. No imports or extra fields go into Playground JSON.
 
 For example, a small charm with an opening and a separate glint on Esc:
 
@@ -49,7 +53,9 @@ recipe = dict(name="Charm", novelties=1, noveltyKeys=["BGN001"],
 - `combine(a,b)` groups contours without merging boundaries. For a hole, fully enclose the inner contour and wind it opposite the outer one. Check intersections and print gaps. Use `.path()` for raw path data.
 - `vector(center, shape, height, ink, span=100, dx=0, dy=0)` uses a local frame of span by 100 units. For wide scenes increase span and plan the width as `height * span / 100` mm. The helper does not crop, fit or shrink artwork. Place layers back to front and run normal validation.
 
-Use freehand paths alongside the helpers for distinctive subjects and existing artwork. The helpers impose no style, detail level or minimum number of shapes.
+For placement along curves, tapered strokes, reflected sectors, tiling and actual unions, intersections or subtractions, the [advanced toolkit](vector-tools.md) offers reusable functions.
+
+Freehand paths and custom geometry can stand alone or complement the helpers. Never simplify an idea just to fit the available primitives or examples.
 
 ## Drawing original vectors
 

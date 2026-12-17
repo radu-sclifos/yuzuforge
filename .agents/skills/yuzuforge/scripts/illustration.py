@@ -48,6 +48,8 @@ RADIO = ("M0 68L54 14Q76 51 42 73L51 87H69V96H4V87H15L27 76Z "
 def vector(center, path, height, ink, span=100, dx=0, dy=0):
     """Place a Shape or raw path in a 100-unit-high frame. Distances are in mm."""
     if isinstance(path, Shape):
+        if not path.contours:
+            raise ValueError("empty shape, omit this layer or adjust the clipping operands")
         path = path.path()
     return dict(x=round(center + dx, 3), y=round(-1.35 + dy, 3), lockX="left",
                 colorId=ink, vectDef=path, vectViewbox=f"0 0 {span} 100",

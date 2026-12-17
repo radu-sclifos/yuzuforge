@@ -8,6 +8,10 @@ Write a short working brief before choosing IDs. Identify the subject, lighting,
 
 For example, a reading room after rain suggests muted foliage through glass, dark window frames, and two warm reading lamps. In **After Rain**, sage covers the typing field, deep teal connects the perimeter, and amber marks Esc and Enter. Light legends on teal keep the narrow navigation column readable.
 
+## Match the drawing style to the subject
+
+For organic briefs, favor expressive silhouettes, natural weight shifts, flowing contours and purposeful variation in line thickness. Follow [organic artwork guidance](organic-art.md). For precise graphic briefs, preserve hard edges, repetition and symmetry when they serve the idea. Choose the technique independently of novelty count and keep the agent free to invent new approaches.
+
 ## Compose by function
 
 1. Map physical keys from the actual layout. Group related functions before assigning colors. Use the existing symbol pairs, distinguish left and right modifiers, and check homing keys. Decide whether the number row belongs to the typing field or forms a separate band.
