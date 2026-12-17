@@ -1,6 +1,9 @@
-"""Trace flat artwork into catalog-colored Yuzu layers without external packages."""
+"""Trace flat artwork as polygons, periodic curves or optional VTracer splines."""
+from bisect import bisect_right
+from math import exp
 from pathlib import Path
 import struct
+import xml.etree.ElementTree as ET
 import zlib
 
 from illustration import vector
@@ -92,11 +95,83 @@ def _simplify(points, tolerance):
     return [pts[i] for i in sorted(keep)] if len(keep) >= 3 else points
 
 
+def _curve_ring(points):
+    """Fit one closed ring in the normalized 100-unit frame, preserving winding."""
+    loop = [complex(*point) for point in points]
+    loop.append(loop[0])
+    arc = [0.0]
+    for a, b in zip(loop, loop[1:]):
+        arc.append(arc[-1] + abs(b-a))
+
+    def sample(distance):
+        i = bisect_right(arc, distance) - 1
+        return loop[i] + (loop[i+1]-loop[i]) * (distance-arc[i]) / (arc[i+1]-arc[i])
+
+    # Sample by distance so horizontal, vertical and diagonal edges get equal weight.
+    # Limit the blur on small features such as eyes and counters.
+    length = arc[-1]
+    sigma = min(1.05, length / 27)
+    count = max(12, round(length / (1.55 * sigma)))
+    if count > 24000:
+        raise ValueError("curve too complex, simplify the source or crop excess width")
+    size = count * 8
+    ring = [sample(i * length / size) for i in range(size)]
+    weights = [(i, exp(-0.5 * (i * length / size / sigma)**2)) for i in range(-18, 19)]
+    total = sum(weight for _, weight in weights)
+    knots = [sum(ring[(i+j) % size] * weight for j, weight in weights) / total
+             for i in range(0, size, 8)]
+
+    # Convert the periodic uniform cubic B-spline into closed SVG Bezier segments.
+    def xy(z):
+        return z.real, z.imag
+
+    controls = []
+    for i, b in enumerate(knots):
+        c, d = knots[(i+1) % count], knots[(i+2) % count]
+        controls.append((*xy((2*b+c)/3), *xy((b+2*c)/3), *xy((b+4*c+d)/6)))
+    return draw(controls[-1][-2:], *controls)
+
+
+def _vtrace(rings, width, height):
+    """Rebuild a binary mask after the shared island and hole filter."""
+    try:
+        import vtracer
+    except ImportError as exc:
+        raise ValueError("the vtracer backend requires vtracer==1.0.0") from exc
+    if getattr(vtracer, "__version__", None) != "1.0.0":
+        raise ValueError("expected vtracer==1.0.0")
+    crossings = [[] for _ in range(height)]
+    for ring in rings:
+        # _loops preserves every unit edge of the sampled pixel grid.
+        for (x, y), (_, v) in zip(ring, ring[1:] + ring[:1]):
+            if y != v:
+                crossings[int(min(y, v))].append(int(x))
+    rgba = bytearray(b"\xff" * (4 * width * height))
+    for y, row in enumerate(crossings):
+        row.sort()
+        for left, right in zip(row[::2], row[1::2]):
+            start = y * width
+            rgba[4*(start+left):4*(start+right)] = b"\0\0\0\xff" * (right-left)
+    config = vtracer.Config.bw()
+    config.filter_speckle = 0
+    config.optimize = 0  # Absolute paths in the original pixel frame.
+    svg = ET.fromstring(vtracer.convert_pixels(bytes(rgba), width, height, config))
+    paths = []
+    for node in svg:
+        if node.tag != "{http://www.w3.org/2000/svg}path" or "transform" in node.attrib:
+            raise ValueError("unexpected VTracer SVG geometry")
+        paths.append(node.attrib["d"].replace(",", " "))
+    if not paths:
+        raise ValueError("VTracer returned no paths for a visible ink")
+    return " ".join(paths)
+
+
 def trace_png(path, palette, center, height, *, background=None, resolution=256,
-              tolerance=1, smooth=0, min_area=4):
+              tolerance=1, smooth=0, min_area=4, backend="builtin"):
     """Map source hex samples to Yuzu IDs. Return layers and counts of removed rings."""
     return _trace(_png(path), palette, center, height, background=background,
-                  resolution=resolution, tolerance=tolerance, smooth=smooth, min_area=min_area)
+                  resolution=resolution, tolerance=tolerance, smooth=smooth, min_area=min_area,
+                  backend=backend)
 
 
 class SpriteSheet:
@@ -138,7 +213,11 @@ class SpriteSheet:
 
 
 def _trace(source, palette, center, height, *, background=None, resolution=256,
-           tolerance=1, smooth=0, min_area=4, margin=0):
+           tolerance=1, smooth=0, min_area=4, margin=0, backend="builtin"):
+    if backend not in ("builtin", "curves", "vtracer"):
+        raise ValueError("expected builtin, curves or vtracer backend")
+    if backend != "builtin" and (smooth or tolerance != 1):
+        raise ValueError("smooth and tolerance are built-in tracer options")
     w, h, channels, rows = source
     _positive(height, resolution, min_area)
     if (type(resolution) is not int or resolution > 512 or not 0 <= smooth <= 1
@@ -206,9 +285,20 @@ def _trace(source, palette, center, height, *, background=None, resolution=256,
             if area < min_area:
                 removed[ink] = removed.get(ink, 0)+1
                 continue
-            knots = [(x*100*w/(cols*h), y*100/lines) for x,y in _simplify(pts, tolerance)]
+            if backend == "vtracer":
+                parts.append(pts)
+                continue
+            simplified = _simplify(pts, 0 if backend == "curves" else tolerance)
+            knots = [(x*100*w/(cols*h), y*100/lines) for x,y in simplified]
+            if backend == "curves":
+                parts.append(_curve_ring([(round(x, 4), round(y, 4)) for x, y in knots]))
+                continue
             parts.append(silhouette(knots, smooth=smooth) if smooth else draw(*knots))
-        if parts:
+        if parts and backend == "vtracer":
+            layer = vector(center, _vtrace(parts, cols, lines), height, ink)
+            layer["vectViewbox"] = f"0 0 {cols} {lines}"
+            layers.append(layer)
+        elif parts:
             layers.append(vector(center, combine(*parts), height, ink, span=round(100*w/h, 4)))
     if not layers:
         raise ValueError("no visible artwork, check background, palette and minimum area")

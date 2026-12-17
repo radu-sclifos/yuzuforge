@@ -44,6 +44,29 @@ layers, removed = trace_png("subject.png", {"#fff5dc": "GR002", "#203665": "BL02
 5. For soft single-ink silhouettes try `smooth=0.6` and inspect extrema. The default zero keeps simplified polygon boundaries. Smoothing or simplifying adjacent ink regions separately can introduce seams, change holes or clip fine features. Prefer a continuous backing silhouette with deliberate foreground details when edges must meet. Check ink against ink, physical size, number of points and layer order. Simplify a noisy source before tracing again.
 6. Save the finished layer dictionaries under `noveltyArt` or the appropriate key override. The latter requires unique layer IDs. Keep all intermediate images, prompts and workflow settings out of Playground JSON. Run the existing layout, material, contrast and [print checks](validation.md#print-review). Inspect the curves and report specific risks. Briefly identify the method used when image assistance was requested or triggered.
 
+## Curves for organic artwork
+
+Prefer `backend="curves"` for rounded silhouettes, expressions and illustrated scenes. Use it with either `trace_png` or `SpriteSheet.trace`. Omit `smooth` and `tolerance`. Existing calls keep the built-in polygon workflow, which also suits deliberate corners and mechanical artwork.
+
+```python
+layers, removed = trace_png("subject.png", {"#fff5dc": "GR002", "#203665": "BL023"},
+                            center=9.625, height=8, resolution=420, backend="curves")
+```
+
+Curves samples each closed boundary at equal distances in the 100-unit frame, applies a periodic Gaussian filter and fits a cubic B-spline. It writes closed cubic Béziers for every ink, including interior rings. No external package is needed. The filter can round intended corners, narrow gaps or shrink tiny features. Check the removal report and compare landmarks, openings, winding, layer registration and margins. Check both sides of each visible outline and the join where each loop closes.
+
+For a rough edge, locate the steps in the actual paths. Changing tangents alone can leave a staircase of anchor points. Refit from the original crop before editing curves. For a focal pose, draw long Bézier arcs through the important landmarks by hand. Keep deliberate corners at junctions. Build a continuous dark silhouette underneath the fills and reverse enclosed eye or mouth contours to expose it. Preserve separately drawn accents. Check for crossings and unintended contact between inks. A passing validator cannot establish visual quality.
+
+On 2026-12-17 the user approved the Pompompurin Curves revision and supplied a Playground view of the sleeping spacebar pose. That pose was manually redrawn, including the face and paws. Five other poses used the periodic fit with the original crops, a 420-pixel sampling limit and a 55-square-pixel area filter specific to that sheet. Preserve approved paths on future revisions. For comparisons, hold the source, palette, crop, scale and placement fixed and compare the exported layers. This approval covers the design, not physical print quality.
+
+## Optional VTracer backend
+
+For spline tracing, install `vtracer==1.0.0` in the working Python environment and pass `backend="vtracer"` to `trace_png` or `SpriteSheet.trace`. Omit `smooth` and `tolerance`. The default backend remains dependency-free. Both share the PNG limits, palette, background, resolution, margin and area filtering rules. The removal report covers only the shared filter. Inspect small features again after spline fitting.
+
+VTracer runs separately for each ink. Keep all layers in their shared sampled pixel frame. The raw path coordinates use that frame instead of a normalized height of 100. In the Pompompurin trial, VTracer retained visible pixel steps. Smoothing only the outer tangents left steps inside the ears, paws and face. Compare curve fidelity, seams and path size before choosing the final version. Generation and validation from saved layers do not require VTracer.
+
+In a Playground test on 2026-12-17, uploading a two-path SVG retained the viewBox and hole but combined both fills into one monochrome layer. Importing the two VTracer layers via JSON preserved the separate colors and hole on Cherry Esc. Shared frames can trigger an overlap warning even for separated shapes. Check actual ink boundaries.
+
 ## Sprite sheets
 
 When multiple illustrations need generation, group compatible subjects on one source image if each has enough space for its distinctive details. Plan the poses and frame proportions before choosing a grid. Use the same lighting, line weight and palette across the set. Give wide scenes, tiny intricate features or visually independent subjects their own source whenever that improves the result. Draw simpler accents directly when useful. There is no image budget, fixed grid or required technique unless the user specifies one.

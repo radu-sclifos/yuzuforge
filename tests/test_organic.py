@@ -1,5 +1,7 @@
 """Native curve and image-assisted workflow regression checks."""
+import importlib.util
 import json
+import re
 from pathlib import Path
 import struct
 import sys
@@ -102,6 +104,61 @@ class TraceTests(unittest.TestCase):
 
     def trace(self, **options):
         return trace_png(self.path, self.palette, 9.625, 8, **options)
+
+    def test_backend_options(self):
+        self.path.write_bytes(png([[self.ink]*8 for _ in range(8)]))
+        with self.assertRaisesRegex(ValueError, "backend"):
+            self.trace(backend="unknown")
+        with self.assertRaisesRegex(ValueError, "built-in"):
+            self.trace(backend="vtracer", smooth=0.5)
+
+    def test_curves_smooth_both_sides_of_an_outline(self):
+        rows = [[self.ink if 25 < (x-20)**2+(y-20)**2 < 225 else self.clear
+                 for x in range(40)] for y in range(40)]
+        rows[2][2] = self.sky
+        self.path.write_bytes(png(rows))
+        layers, removed = self.trace(backend="curves")
+        self.assertEqual(removed, {"BL002": 1})
+        sheet = SpriteSheet(self.path, 1, 1)
+        self.assertEqual(sheet.trace(sheet.cell(0, 0), self.palette, 9.625, 8,
+                                     backend="curves"), (layers, removed))
+        path = generate(layers)["layers"][0]["vectDef"]
+        self.assertEqual(path.count("Z"), 2)
+        areas = []
+        for ring in path.split("Z")[:-1]:
+            self.assertRegex(ring, r"^M[\d. ]+(C[\d. ]+)+$")
+            coords = list(map(float, re.findall(r"[\d.]+", ring)))
+            pts = [complex(x, y) for x, y in zip(coords[::2], coords[1::2])]
+            self.assertEqual(pts[0], pts[-1])
+            anchors = pts[::3]
+            areas.append(sum((a.conjugate()*b).imag for a, b in zip(anchors, anchors[1:])))
+            # Match both tangents at each join, including the wraparound seam.
+            pts.pop()
+            for i in range(0, len(pts), 3):
+                self.assertLess(abs(2*pts[i]-pts[i-1]-pts[i+1]), 0.0004)
+        self.assertLess(areas[0]*areas[1], 0)
+
+    @unittest.skipUnless(importlib.util.find_spec("vtracer"), "optional VTracer")
+    def test_vtracer_registered_inks(self):
+        rows = [[self.ink if 36 < (x-20)**2+(y-20)**2 < 225 else
+                 self.sky if 42 <= x < 56 and 10 <= y < 30 else self.clear
+                 for x in range(60)] for y in range(40)]
+        rows[2][2] = self.sky
+        self.path.write_bytes(png(rows))
+        layers, removed = trace_png(self.path, self.palette, 9.625, 6, backend="vtracer")
+        self.assertEqual(removed, {"BL002": 1})
+        self.assertEqual([l["colorId"] for l in layers], ["GR002", "BL002"])
+        self.assertEqual([l["vectDef"].count("M") for l in layers], [2, 1])
+        for layer in layers:
+            self.assertEqual(layer["vectViewbox"], "0 0 60 40")
+            self.assertIn("C", layer["vectDef"])
+            self.assertNotIn("<", layer["vectDef"])
+        sheet = SpriteSheet(self.path, 1, 1)
+        self.assertEqual(sheet.trace(sheet.cell(0, 0), self.palette, 9.625, 6,
+                                     backend="vtracer"), (layers, removed))
+        # The validator treats shared curve frames as overlapping rectangles.
+        for layer in layers:
+            self.assertEqual(generate([layer])["layers"][0]["vectDef"], layer["vectDef"])
 
     def test_hole_and_transparency(self):
         rows = [[self.ink if 1 <= x <= 8 and 1 <= y <= 8 and not (3 <= x <= 6 and 3 <= y <= 6)

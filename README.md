@@ -88,6 +88,8 @@ Ask for **direct vectors**, **image generation followed by vectorization**, or l
 
 Your agent can generate related illustrations together on a **sprite sheet** and extract them individually. A detailed scene can still get its own image. For a recolor, the agent can reuse the existing artwork without generating another image.
 
+YuzuForge 0.9.1 adds [Curves](.agents/skills/yuzuforge/organic-art.md#curves-for-organic-artwork) for rounded artwork. It smooths both outer edges and interior details such as eyes and paws. Your agent can redraw focal details by hand and keep the rest of the set unchanged. Curves runs with standard Python. VTracer is available as an optional alternative.
+
 ## Starting from your keyboard
 
 A single prompt is enough. If you want help choosing, ask for a short design brief and fill in only the parts you care about.

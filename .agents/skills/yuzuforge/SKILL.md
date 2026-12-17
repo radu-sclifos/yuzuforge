@@ -4,9 +4,9 @@ license: MIT
 description: Generate, edit, and validate Yuzu Keycaps JSON from reference layouts. Use for YUZU Playground art direction, keyboard model lookup, kit coverage, optional case matching, language and sublegend IDs, novelties, organic drawing, image-assisted vectorization, vector icons, ANSI 60%, 65%, 75%, TKL, 96%, 104/108, and compatibility kits, layout and contrast checks.
 ---
 
-# YuzuForge
+# YuzuForge 0.9.1
 
-Use Python 3.9+ with the standard library. Resolve scripts and assets relative to this skill. Save recipes and exports in the user's workspace, separate from bundled assets. Write code and documentation in English. Keep legends in the language requested for the design.
+Use Python 3.9+ with the standard library by default. Prefer [Curves](organic-art.md#curves-for-organic-artwork) for rounded image-assisted artwork. Redraw focal details with native Béziers when needed. The [optional VTracer backend](organic-art.md#optional-vtracer-backend) requires a separate Python package for tracing only. Resolve scripts and assets relative to this skill. Save recipes and exports in the user's workspace, separate from bundled assets. Write code and documentation in English. Keep legends in the language requested for the design.
 
 ## When to read the artwork guide
 
