@@ -80,7 +80,7 @@ class LayoutTests(unittest.TestCase):
             self.assertEqual(conflict.returncode, 2)
 
     def test_fit_modes(self):
-        counts = {"ansi-60": (61, 73), "ansi-65": (68, 82), "ansi-75": (81, 96),
+        counts = {"ansi-60": (61, 73), "ansi-65": (68, 82), "ansi-75": (81, 98),
                   "ansi-tkl": (87, 99), "ansi-96": (100, 114),
                   "ansi-104": (104, 116), "ansi-108": (108, 120)}
         for slug, (count, total) in counts.items():
@@ -156,7 +156,7 @@ class LayoutTests(unittest.TestCase):
         design = yuzu.preset_design("ansi-75", "compatibility-kit")
         extras = {k["id"]: k for k in design["layoutKeys"][81:]}
         self.assertEqual([extras[f"SP{i:03}"]["rowNumber"] for i in range(1, 6)], [2, 2, 3, 4, 1])
-        extras["SP005"].update(x=3, y=extras["SP001"]["y"])
+        extras["SP005"].update(x=4, y=extras["SP001"]["y"])
         messages = [w for w in yuzu.validate(design) if w.startswith("ROW ")]
         self.assertEqual(len(messages), 1)
         self.assertIn("R1 (SP005)", messages[0])

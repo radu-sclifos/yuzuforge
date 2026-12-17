@@ -11,8 +11,8 @@ FULL = STANDARD + ("numpad-0", "numpad-plus@2")
 EXTRAS = {
     "ansi-60": ("tilde@1", "caps-lock:1.75us@3", "menu:1.25u") + STANDARD[:-1] + MAC,
     "ansi-65": ("tilde@1", "home@1", "end@2", "del@2", "page-up@3") + COMPACT + MAC,
-    "ansi-75": ("del@2", "end@2", "page-down@3", "page-down", "f13@1",
-                "shift:2.75u", "ctrl:1.25u", "ctrl", "alt", "super", "fn") + MAC,
+    "ansi-75": ("del@2", "end@2", "end@3", "page-down", "f13@1",
+                "shift:2.75u", "ctrl:1.25u", "ctrl", "alt", "super", "fn") + MAC + ("page-up@1", "page-down@2"),
     "ansi-tkl": ("caps-lock:1.75us@3", "f13@1") + STANDARD + MAC,
     "ansi-96": ("page-up@2", "page-down@3", "end", "numpad-0:2u", "numpad-plus@2") + COMPACT + MAC,
     "ansi-104": FULL + MAC,
@@ -38,12 +38,12 @@ def arrange_spares(keys, board_count, sizes):
         x += size["width"] + 0.25
 
 
-def add_extras(design, preset, pool, sizes):
+def add_extras(design, preset, pool, sizes, tokens=None):
     """Append alternatives without touching the selected board's keys or positions."""
     sources = {(k["labelId"], k["sizeId"]): k["id"] for k in pool["layoutKeys"]}
     keys = design["layoutKeys"]
     board_count = len(keys)
-    for index, token in enumerate(EXTRAS[preset], 1):
+    for index, token in enumerate(EXTRAS[preset] if tokens is None else tokens, 1):
         spec, _, row = token.partition("@")
         label, _, size = spec.partition(":")
         size = size or "1u"

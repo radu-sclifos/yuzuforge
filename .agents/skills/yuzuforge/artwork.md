@@ -23,6 +23,34 @@ Read the core workflow and final review for every artwork task. Use the techniqu
 
 For example, on a river-themed Enter, a bridge can follow the width, one arch can frame a passing boat, and a short reflection can imply water. At 1u, reduce the idea to the arch and a single opening. On Space, let the river connect two banks at different depths. Reuse the visual language while changing the composition.
 
+## Drawing helpers
+
+Use [vectors.py](scripts/vectors.py) from a working Python script with the skill's `scripts` directory on the import path. Build geometry in local units, then use `illustration.vector` to place each ink in millimeters. Save the resulting layer dictionaries in the recipe. No imports or extra fields go into Playground JSON.
+
+For example, a small charm with an opening and a separate glint on Esc:
+
+```python
+from vectors import combine, draw, ellipse, star
+from illustration import vector
+
+body = draw((50, 5), (86, 38), (98, 50, 86, 62),
+            (50, 95), (14, 62), (2, 50, 14, 38))
+charm = combine(body, ellipse(50, 50, 16).reverse())
+center = 1 * 19.05 / 2 + 0.1  # Replace 1 with the key width in units.
+layers = [vector(center, charm, 6, "GR002", dx=-1.4),
+          vector(center, star(50, 50, 46, 20, 4), 2.8, "BL002", dx=3.1, dy=-2)]
+recipe = dict(name="Charm", novelties=1, noveltyKeys=["BGN001"],
+              noveltyArt={"BGN001": layers}, overrides={"BGN001": {"cap": "BL023"}})
+```
+
+- `draw((x,y), ...)` closes the contour. Each following tuple holds a line endpoint, a quadratic control and endpoint, or two cubic controls and endpoint (2, 4 or 6 numbers).
+- Use `ellipse(cx,cy,rx,ry)` (omit ry for a circle), `box(x,y,width,height,radius)`, `star(cx,cy,outer,inner,tips)`, `heart()` and `cloud()`. The last two use a 100 by 100 frame. Customize the silhouette to the theme.
+- `shape.transform(pivot=(50,50), mirror=True, scale=0.8, angle=30, dx=120, dy=0)` returns a new shape. Operations run in that order. Angles are clockwise degrees. Mirroring flips winding. Use `.reverse()` to restore it when needed.
+- `combine(a,b)` groups contours without merging boundaries. For a hole, fully enclose the inner contour and wind it opposite the outer one. Check intersections and print gaps. Use `.path()` for raw path data.
+- `vector(center, shape, height, ink, span=100, dx=0, dy=0)` uses a local frame of span by 100 units. For wide scenes increase span and plan the width as `height * span / 100` mm. The helper does not crop, fit or shrink artwork. Place layers back to front and run normal validation.
+
+Use freehand paths alongside the helpers for distinctive subjects and existing artwork. The helpers impose no style, detail level or minimum number of shapes.
+
 ## Drawing original vectors
 
 - Work in a small local coordinate system. Start with a closed outline. Use straight segments for structure and smooth curves for organic forms. Remove redundant points. Keep deliberate corners and avoid accidental self-intersections.

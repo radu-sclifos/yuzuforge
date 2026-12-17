@@ -76,13 +76,26 @@ Ask for **Minimal** silhouettes, **Detailed** symbols, **Illustrated** scenes or
 
 If you know your exact keyboard layout, attach its Yuzu export. Two boards sold as 75% can have different Shift keys or bottom rows.
 
+## Starting from your keyboard
+
+A single prompt is enough. If you want help choosing, ask for a short design brief and fill in only the parts you care about.
+
+> Make a complete 65% compatibility kit in forest green. Surprise me with the artwork.
+
+**Keyboard Intelligence** looks up names in the bundled catalog (665 entries). Most entries identify a keyboard family without specifying every key. The built-in Athena75 profile uses four navigation keys. The standard 75% layout uses five. Both kits cover these two arrangements, with the spare caps displayed separately. For a different model, your agent can check the kit against a Yuzu export and flag missing sizes, rows or quantities.
+
+> Match my charcoal case and copper knob. Use copper on just a few keys.
+
+**Case Matching** is optional. Ask for it with a photo, color description or hex value. Your agent can suggest a harmonious, contrasting, monochrome or complementary palette, or pick up a hardware accent. Photos and catalog colors give an estimate of the printed result.
+
 ## How many keycaps will I get?
 
 | Size | Exact Fit | Compatibility Kit |
 | --- | ---: | ---: |
 | 60% | 61 | 73 |
 | 65% | 68 | 82 |
-| 75% | 81 | 96 |
+| 75% | 81 | 98 |
+| Athena75 | 80 | 98 |
 | TKL | 87 | 99 |
 | 96% | 100 | 114 |
 | Full-size | 104 | 116 |

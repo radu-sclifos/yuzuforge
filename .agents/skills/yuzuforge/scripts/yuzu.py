@@ -5,14 +5,17 @@ import json
 import math
 from pathlib import Path
 
+from boards import PROFILES, apply_profile, check_coverage, search_boards
+from case_matching import STYLES, match_case
 from compatibility import EXTRAS, add_extras
 from design_checks import find_swatches, inspect_layers, palette_report
 
 from print_checks import material_name, print_review
 from novelties import apply_novelties
 
-VERSION = "0.7.0"
+VERSION = "0.8.0"
 PRESETS = (*EXTRAS, "universal-kit")
+LAYOUTS = (*PRESETS, *PROFILES)
 MODES = ("exact-fit", "compatibility-kit")
 ASSETS = Path(__file__).resolve().parents[1] / "assets"
 
@@ -45,14 +48,29 @@ def catalog(name):
     return read(ASSETS / (name + ".json"))
 
 
+def spare_tokens(layout):
+    if layout not in PROFILES:
+        return EXTRAS[layout]
+    profile = PROFILES[layout]
+    return tuple(token for token in EXTRAS[profile["base"]]
+                 if token not in profile["installed"]) + profile["spares"]
+
+
 def preset_design(layout, mode=None):
-    require(layout in PRESETS, f"unknown layout: {layout}")
+    require(layout in LAYOUTS, f"unknown layout: {layout}")
     require(mode is None or mode in MODES, f"unknown mode: {mode}")
     if layout == "universal-kit":
         require(mode != "exact-fit", "universal-kit includes extras; use ansi-108 for exact fit")
+    requested = layout
+    profile = PROFILES.get(layout)
+    if profile:
+        layout = profile["base"]
     data = catalog(f"layouts/{layout}")
+    if profile:
+        apply_profile(data, profile)
     if mode == "compatibility-kit" and layout != "universal-kit":
-        add_extras(data, layout, catalog("layouts/universal-kit"), catalog("sizes"))
+        add_extras(data, layout, catalog("layouts/universal-kit"), catalog("sizes"),
+                   spare_tokens(requested))
     return data
 
 
@@ -331,12 +349,19 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--version", action="version", version=f"YuzuForge {VERSION}")
     commands = parser.add_subparsers(dest="action", required=True)
+    boards = commands.add_parser("boards", help="find local profiles and catalog candidates")
+    boards.add_argument("query")
+    case = commands.add_parser("case", help="suggest a palette from a case color")
+    case.add_argument("hex")
+    case.add_argument("--style", choices=STYLES, default="harmony")
+    case.add_argument("--accent", help="hardware accent hex for accent style")
     swatches = commands.add_parser("swatches", help="find five close catalog colors by RGB distance")
     swatches.add_argument("hex", help="target RGB, e.g. C2CBB5")
     swatches.add_argument("--on", help="background color ID for contrast filtering")
     swatches.add_argument("--min-contrast", type=float, help="minimum contrast with --on (default 3)")
     val = commands.add_parser("validate")
     val.add_argument("file", type=Path)
+    val.add_argument("--covers", help="check the cap inventory against a preset or board export")
     val.add_argument("--playground", action="store_true", help="allow documented Playground defaults on import")
     val.add_argument("--same-layout", type=Path, help="compare IDs, labels, sizes, rows and positions")
     val.add_argument("--recolor-of", type=Path, help="allow only colors, name and author to change")
@@ -346,8 +371,8 @@ def main():
     gen.add_argument("output", type=Path)
     source = gen.add_mutually_exclusive_group()
     source.add_argument("--base", type=Path)
-    source.add_argument("--layout", choices=PRESETS, help="use a bundled ANSI layout or universal kit")
-    val.add_argument("--layout", choices=PRESETS, help="verify against a bundled preset")
+    source.add_argument("--layout", choices=LAYOUTS, help="use a bundled ANSI layout or universal kit")
+    val.add_argument("--layout", choices=LAYOUTS, help="verify against a bundled preset")
     for command in (val, gen):
         command.add_argument("--mode", choices=MODES, help="exact board or board with detached alternatives")
         command.add_argument("--min-contrast", type=float, default=3.0, help="preview threshold from 1 to 21 (default 3)")
@@ -357,6 +382,19 @@ def main():
     args = parser.parse_args()
     recipe = {}
     try:
+        if args.action == "boards":
+            matches = search_boards(args.query, catalog("layouts"))
+            print(f"{len(matches)} matches. Catalog entries have no key coordinates.")
+            for line in matches[:8]:
+                print(line)
+            return
+        if args.action == "case":
+            colors = color_map()
+            nearest, pairs = match_case(colors, args.hex, args.style, args.accent)
+            print(f"Case estimate: {nearest} {colors[nearest]}")
+            for role, (cap, ink, ratio) in pairs.items():
+                print(f"{role}: {cap} {colors[cap]} with {ink} {colors[ink]} ({ratio:.2f}:1)")
+            return
         if args.action == "swatches":
             require(args.on is not None or args.min_contrast is None, "--min-contrast requires --on")
             minimum = 3.0 if args.min_contrast is None else args.min_contrast
@@ -378,13 +416,19 @@ def main():
             if args.layout == "universal-kit":
                 count = 108
             elif args.mode == "compatibility-kit":
-                count -= len(EXTRAS[args.layout or "ansi-75"])
+                count -= len(spare_tokens(args.layout or "ansi-75"))
             recipe = read(args.recipe)
             generate(data, recipe, args.icons, count)
         playground = args.action == "validate" and args.playground
         material = material_name(args.material if args.material is not None else recipe.get("material", "PBT"))
         warnings = validate(data, args.min_contrast, playground=playground, material=material)
         print(f"Print review: {material}, dye-sub. Estimates only. Inspect curves, counters and fine gaps manually.")
+        if args.action == "validate" and args.covers:
+            target = preset_design(args.covers) if args.covers in LAYOUTS else read(Path(args.covers))
+            validate(target, playground=True)
+            profile = next(p for p in catalog("profiles") if p["id"] == target["keycapProfileId"])
+            check_coverage(data, target, profile["isSculpted"])
+            print(f"OK: inventory covers {len(target['layoutKeys'])} caps by label, size and profile")
         if args.action == "validate" and args.layout:
             same_layout(data, preset_design(args.layout, args.mode))
             print(f"OK: matching {args.layout} preset")

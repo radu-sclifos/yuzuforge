@@ -6,11 +6,14 @@ These generic Cherry dye-sub presets use US ANSI geometry. Sizes describe one sp
 | --- | --- | ---: | ---: | --- |
 | 60% | [ansi-60](assets/layouts/ansi-60.json) | 61 | 73 | 15u, Esc in the top left, Fn, no dedicated arrows |
 | 65% | [ansi-65](assets/layouts/ansi-65.json) | 68 | 82 | 16u, arrows and a Delete, PgUp, PgDn, End column |
-| 75% | [ansi-75](assets/layouts/ansi-75.json) | 81 | 96 | Original Bigne geometry, right Shift 1.75u, right Alt and Fn 1.25u |
+| 75% | [ansi-75](assets/layouts/ansi-75.json) | 81 | 98 | Original Bigne geometry, right Shift 1.75u, right Alt and Fn 1.25u |
+| Athena75 | `athena75` | 80 | 98 | Four aligned navigation keys starting with Delete beside the function row |
 | TKL | [ansi-tkl](assets/layouts/ansi-tkl.json) | 87 | 99 | Standard separated navigation and arrow clusters, no number pad |
 | 96% | [ansi-96](assets/layouts/ansi-96.json) | 100 | 114 | 19u, compact top row, dedicated arrows, 1u numpad zero |
 | Full-size | [ansi-104](assets/layouts/ansi-104.json) | 104 | 116 | TKL plus a 17-key numpad with 2u zero |
 | Extended | [ansi-108](assets/layouts/ansi-108.json) | 108 | 120 | ANSI 104 plus M1 through M4 above the numpad |
+
+See [hardware.md](hardware.md) for model lookup, the Athena75 variant and kit coverage.
 
 ## Choose the scope
 

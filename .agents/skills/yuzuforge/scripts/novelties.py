@@ -1,6 +1,7 @@
 """Plan novelty caps on the main board and render original artwork."""
 from copy import deepcopy
 
+from vectors import draw
 from compatibility import arrange_spares
 from design_checks import contrast
 from illustration import DETAILS, THEMES, GLINT, bands, orbital, vector
@@ -30,12 +31,8 @@ SYMBOLS = {
 
 def needle(direction):
     turns = ["up", "right", "down", "left"].index(direction)
-    def point(x, y):
-        for _ in range(turns):
-            x, y = 100 - y, x
-        return f"{x} {y}"
-    return "M" + "L".join(point(x, y) for x, y in
-                          [(50, 0), (93, 91), (50, 69), (7, 91)]) + "Z"
+    arrow = draw((50, 0), (93, 91), (50, 69), (7, 91))
+    return arrow.transform(angle=90 * turns, pivot=(50, 50)).path()
 
 
 def alpine(key, width, ink, accent):

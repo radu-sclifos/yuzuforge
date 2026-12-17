@@ -1,7 +1,7 @@
 ---
 name: yuzuforge
 license: MIT
-description: Generate, edit, and validate Yuzu Keycaps JSON from reference layouts. Use for YUZU Playground art direction, color matching, language and sublegend IDs, novelties, vector icons, ANSI 60%, 65%, 75%, TKL, 96%, 104/108, and compatibility kits, layout and contrast checks.
+description: Generate, edit, and validate Yuzu Keycaps JSON from reference layouts. Use for YUZU Playground art direction, keyboard model lookup, kit coverage, optional case matching, language and sublegend IDs, novelties, vector icons, ANSI 60%, 65%, 75%, TKL, 96%, 104/108, and compatibility kits, layout and contrast checks.
 ---
 
 # YuzuForge
@@ -12,16 +12,23 @@ Use Python 3.9+ with the standard library. Resolve scripts and assets relative t
 
 Before planning a new creative set or creating, choosing, changing or reviewing any illustration, icon, pattern or novelty, **read [artwork.md](artwork.md)**. This includes single-key edits, built-in themes, detached extras and requests for better artwork. Also read it when color, size, material or placement changes affect an illustration's legibility or printability. Apply its core workflow and final review. When in doubt, read it.
 
+For custom vectors, use the [drawing helpers](artwork.md#drawing-helpers) for repeated geometry, curves, transformations and cutouts. Choose the composition freely. Keep hand-drawn paths when simpler or more expressive. Skip the helpers for unrelated work.
+
 Skip it for purely mechanical tasks such as packaging, schema checks or layout edits that leave artwork unaffected. If the guide is already in context, apply it without rereading. Reopen it after context loss.
 
 For themes, palettes, or variants, follow the [art direction guide](art-direction.md). Select real catalog IDs with `python scripts/yuzu.py swatches FCF8ED --on GN009 --min-contrast 4.5`. For validation alone, report findings without redesigning.
 
 ## Work through conversation
 
+- Sound like a friendly, knowledgeable designer. Match the user's language and familiarity. Show enthusiasm through specific ideas for their set. Explain unfamiliar terms in a short phrase the first time they appear. Avoid scripted praise or forced jokes.
+- For an open-ended design, offer the [optional brief](hardware.md#optional-brief) once. Skip it for clear requests, delegated choices and revisions. Continue from the prompt without waiting unless the user asks for guided planning.
+- Interpret vague answers in context. "No idea" leaves that preference open. "You decide" delegates the choice. Use the theme to resolve "something pretty". A simple yes to decorations means a few, with placement as requested. For durability, explain the PBT default briefly. Preserve explicit constraints and never infer hardware facts from indifference.
+- Consult [hardware.md](hardware.md) for a named keyboard, fit evidence, a complete kit, inventory checks or explicit Case Matching. Use a case photo for color only on request.
 - Accept natural language. Infer the preset, mode, colors, and edits from the request and previous turns. Ask only for details that materially affect the result and cannot be inferred. Use familiar key names and sizes in questions.
 - Run the bundled Python tools yourself. Create the recipe, generate the export, check the result, and fix errors you introduced before delivery. Keep commands, flags, logs, and recipe syntax out of normal replies unless requested. If execution is unavailable, state which checks remain unverified.
 - For follow-ups, start from the latest accepted design or its recipe with the same base. Preserve unrelated choices and compare the changed keys against the request. Save revisions separately.
-- Lead with a link to the importable design JSON. Briefly summarize the result, significant assumptions, and any warnings in the user's language. Mention Playground's **Export/Import JSON** for the first handoff. Keep the recipe available for revisions. For validation-only requests, explain findings without changing the file.
+- Lead with a link to the importable design JSON. On first delivery introduce the concept, explain key choices and mention Playground's **Export/Import JSON**. On revisions summarize changes and checks without repeating onboarding. For validation only, report findings and remedies without editing. Keep the recipe available.
+- State significant assumptions, checks and concrete risks in plain language. For uncertain fit, explain what the kit covers and offer an optional photo or model check. Avoid routine purchase warnings. Flag specific mismatches clearly.
 
 ## Review every design for production
 
