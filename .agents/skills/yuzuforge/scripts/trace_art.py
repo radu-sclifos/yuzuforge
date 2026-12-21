@@ -2,6 +2,7 @@
 from bisect import bisect_right
 from math import exp
 from pathlib import Path
+import re
 import struct
 import xml.etree.ElementTree as ET
 import zlib
@@ -172,6 +173,28 @@ def trace_png(path, palette, center, height, *, background=None, resolution=256,
     return _trace(_png(path), palette, center, height, background=background,
                   resolution=resolution, tolerance=tolerance, smooth=smooth, min_area=min_area,
                   backend=backend)
+
+
+def trace_ink(path, ink, center, height, *, resolution=512, min_area=6):
+    """Trace a single transparent motif using its alpha mask and compact curve coordinates."""
+    width, source_height, channels, rows = _png(path)
+    if channels != 4:
+        raise ValueError("Expected RGBA artwork with a transparent background")
+    pixels = tuple(rows)
+    if not any(min(row[3::4]) < 128 for row in pixels):
+        raise ValueError("Opaque artwork needs an explicit background with trace_png")
+    layers, removed = _trace((width, source_height, channels, pixels), {"ffffff": ink},
+                             center, height, resolution=resolution, min_area=min_area,
+                             backend="curves")
+    # Curves uses absolute M/C coordinates in a 100-unit-high frame. Scale the
+    # viewBox with the path so integer rounding keeps the same physical size.
+    def compact(value):
+        return str(round(float(value) * 10))
+
+    layer = layers[0]
+    layer["vectDef"] = re.sub(r"-?\d+(?:\.\d+)?", lambda m: compact(m[0]), layer["vectDef"])
+    layer["vectViewbox"] = " ".join(compact(v) for v in layer["vectViewbox"].split())
+    return layers, removed
 
 
 class SpriteSheet:

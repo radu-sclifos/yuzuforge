@@ -1,12 +1,20 @@
 ---
 name: yuzuforge
 license: MIT
-description: Generate, edit, and validate Yuzu Keycaps JSON from reference layouts. Use for YUZU Playground art direction, keyboard model lookup, kit coverage, optional case matching, language and sublegend IDs, novelties, organic drawing, image-assisted vectorization, vector icons, ANSI 60%, 65%, 75%, TKL, 96%, 104/108, and compatibility kits, layout and contrast checks.
+description: Generate, edit, and validate Yuzu Keycaps JSON from reference layouts. Support Assisted SVG kits, blank caps, YUZU Playground art direction, keyboard model lookup, kit coverage, optional case matching, language and sublegend IDs, novelties, organic drawing, image-assisted vectorization, vector icons, ANSI 60%, 65%, 75%, TKL, 96%, 104/108, and compatibility kits, layout and contrast checks.
 ---
 
 # YuzuForge 0.9.1
 
 Use Python 3.9+ with the standard library by default. Prefer [Curves](organic-art.md#curves-for-organic-artwork) for rounded image-assisted artwork. Redraw focal details with native Béziers when needed. The [optional VTracer backend](organic-art.md#optional-vtracer-backend) requires a separate Python package for tracing only. Resolve scripts and assets relative to this skill. Save recipes and exports in the user's workspace, separate from bundled assets. Write code and documentation in English. Keep legends in the language requested for the design.
+
+## Before starting generation
+
+Before creating a recipe, image, artwork or design export, review the request, attachments and prior choices. Tell the user briefly in their language what you plan to generate and any consequential assumptions. For complex artwork, read [artwork delivery](delivery.md) and give the fidelity, credit and placement notice **before** starting, even when delivery is already chosen.
+
+Resolve the essentials for this request. For a fitted set, establish the target board or layout and any fit-critical variants. For individual artwork, establish the subject, target keys and usable sizes. Resolve conflicting requirements and confirm any missing required lettering. Use existing evidence and explicit delegation. Never assume a hardware fact.
+
+If anything essential is missing, ask the fewest necessary questions together and **wait for the answers before any generation**. While waiting, only inspect references, check catalogs and plan. Silence never resolves an essential choice. Skip optional questions when the brief is sufficient. Proceed after the notice when all essentials are settled. Validation and packaging alone need no design brief.
 
 ## When to read the artwork guide
 
@@ -23,7 +31,7 @@ For themes, palettes, or variants, follow the [art direction guide](art-directio
 ## Work through conversation
 
 - Sound like a friendly, knowledgeable designer. Match the user's language and familiarity. Show enthusiasm through specific ideas for their set. Explain unfamiliar terms in a short phrase the first time they appear. Avoid scripted praise or forced jokes.
-- For an open-ended design, offer the [optional brief](hardware.md#optional-brief) once. Skip it for clear requests, delegated choices and revisions. Continue from the prompt without waiting unless the user asks for guided planning.
+- For an open-ended design, offer the [optional brief](hardware.md#optional-brief) once. Skip it for clear requests, delegated choices and revisions. Optional preferences can remain open after the essential checks above.
 - Interpret vague answers in context. "No idea" leaves that preference open. "You decide" delegates the choice. Use the theme to resolve "something pretty". A simple yes to decorations means a few, with placement as requested. For durability, explain the PBT default briefly. Preserve explicit constraints and never infer hardware facts from indifference.
 - Consult [hardware.md](hardware.md) for a named keyboard, fit evidence, a complete kit, inventory checks or explicit Case Matching. Use a case photo for color only on request.
 - Accept natural language. Infer the preset, mode, colors, and edits from the request and previous turns. Ask only for details that materially affect the result and cannot be inferred. Use familiar key names and sizes in questions.
@@ -42,6 +50,10 @@ Resolve the requested material first (default PBT). Record it in the recipe as `
 
 Prioritize a complete, high-quality result over token savings. Read every relevant guide. Use the CLI and a compact recipe. Query catalogs and layouts locally, returning only matching IDs, selected layers, counts, or warnings. Generate repeated overrides in code. Keep full JSON in files and link the export in chat. Skip local previews unless requested.
 
+## Artwork delivery
+
+For complex illustrations, recommend **Assisted** and use it when the choice is delegated. Get the user's choice before generation unless already specified or delegated. Keep simple sets, ordinary legends and functional icons integrated by default. Preserve previous delivery choices on revisions.
+
 ## Novelties
 
 For new creative sets default to Subtle, integrated, image-only novelties unless the user specifies otherwise. Add words only by explicit request. Compose distinct scenes or motifs across wide caps. For recolors, validation and revisions preserve existing artwork. Read [novelties](novelties.md) for density, theme-specific vector layers and detached alternatives. Set density separately from detail. For mixed complexity, use `noveltyDetail` and per-key `noveltyDetails`. Prefer illustrated scenes on Enter, Backspace and Space, and clear directional arrows. Use the supplied model export before a generic size preset.
@@ -49,7 +61,7 @@ For new creative sets default to Subtle, integrated, image-only novelties unless
 ## Choose a base
 
 - Prefer the user's export for a specific model. For a size request, map 60%, 65%, 75%, TKL, 96%, 104 and 108 to `--layout ansi-60`, `ansi-65`, `ansi-75`, `ansi-tkl`, `ansi-96`, `ansi-104` and `ansi-108` respectively. Read the [layout guide](layouts.md) for counts and physical assumptions. A percentage alone cannot guarantee model fit.
-- Use Exact Fit by default. For alternative caps add `--mode compatibility-kit`. Pass the same explicit layout and mode to validation. For sculpted spares, group each rowNumber on a separate y line. Resolve ROW warnings by moving spares, preserving their physical rowNumber. Report board and extra counts separately. Use `--layout universal-kit` for the fixed 144-piece kit. If no format is specified, disclose the 81-key Bigne default.
+- Use Exact Fit by default. For alternative caps add `--mode compatibility-kit`. Pass the same explicit layout and mode to validation. For sculpted spares, group each rowNumber on a separate y line. Resolve ROW warnings by moving spares, preserving their physical rowNumber. Report board and extra counts separately. Use `--layout universal-kit` for the fixed 144-piece kit. The 81-key Bigne default is suitable for a generic concept when layout is open. Disclose it before generation.
 - Preserve text, icons, and positions for a recolor. For a full redesign with fixed geometry, see the [design guide](design.md) for typography, symbols, and vector layers.
 - On 2026-12-17 the user confirmed successful import and visual rendering in Yuzu Playground for all four v0.6.0 Cherry examples, including their novelties. Recheck revised artwork separately. Use `--base assets/lido-76.json` for the original Lido reference. Rebuild Laguna, Lido 76 and After Rain from the default base and Night Ferry with `--layout ansi-108`. Other profiles and physical print quality remain unverified.
 - Treat legend language, symbol mapping, and ANSI/ISO geometry separately. Lido 76 uses some Italian legends with US punctuation. Clarify ambiguous requests that affect physical keys.

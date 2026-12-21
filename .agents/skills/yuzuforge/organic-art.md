@@ -2,6 +2,8 @@
 
 ## Choose a workflow
 
+Complete the [pre-generation check](SKILL.md#before-starting-generation) first. For complex Assisted artwork, follow [the PNG to SVG workflow](delivery.md#complex-artwork-from-images). Reuse accepted sources before generating another image. Confirm uncertain details that affect fidelity.
+
 An explicit choice takes priority. Use direct vectors for offline, vector-only or no-image requests. Use image generation followed by vectorization when requested. In automatic mode, use image assistance for complex new illustrations when the user emphasizes exceptional execution, polish, professional detail or similar quality intent in any language. This applies to novelties and other complex artwork such as borders, patterns or illustrated legends. Focus generation on the actual subject. A simple request for a beautiful palette, a high-quality export, many extras or a clean font does not require an image. Keep unrelated keys and the selected novelty count, mode and placement intact.
 
 If image generation is unavailable, explain this briefly and proceed with original vector drawing for automatic requests. If the image itself is required, tell the user what remains unavailable and offer to use an image they provide. Never claim generation or tracing happened unless it did. Image assistance produces source artwork for the design. Keep the usual no-preview default.

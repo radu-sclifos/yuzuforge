@@ -9,6 +9,7 @@ from boards import PROFILES, apply_profile, check_coverage, search_boards
 from case_matching import STYLES, match_case
 from compatibility import EXTRAS, add_extras
 from design_checks import find_swatches, inspect_layers, palette_report
+from delivery import prepare, write_delivery
 
 from print_checks import material_name, print_review
 from novelties import apply_novelties
@@ -359,6 +360,12 @@ def main():
     swatches.add_argument("hex", help="target RGB, e.g. C2CBB5")
     swatches.add_argument("--on", help="background color ID for contrast filtering")
     swatches.add_argument("--min-contrast", type=float, help="minimum contrast with --on (default 3)")
+    deliver = commands.add_parser("deliver", help="separate selected artwork from a finished design")
+    deliver.add_argument("file", type=Path)
+    deliver.add_argument("output", type=Path)
+    deliver.add_argument("--keys", nargs="+", required=True)
+    deliver.add_argument("--delivery", choices=("assisted", "blank"), default="assisted")
+    deliver.add_argument("--material", default="PBT")
     val = commands.add_parser("validate")
     val.add_argument("file", type=Path)
     val.add_argument("--covers", help="check the cap inventory against a preset or board export")
@@ -382,6 +389,17 @@ def main():
     args = parser.parse_args()
     recipe = {}
     try:
+        if args.action == "deliver":
+            source = read(args.file)
+            warnings = validate(source, material=args.material)
+            design, files = prepare(source, args.keys, color_map(), args.delivery == "blank")
+            warnings.extend(validate(design, material=args.material))
+            same_layout(design, source)
+            for warning in dict.fromkeys(warnings):
+                print("WARN", warning)
+            write_delivery(args.output, design, files)
+            print(f"OK: {len(args.keys)} blank caps, {sum(k.endswith('.svg') for k in files)} SVGs")
+            return
         if args.action == "boards":
             matches = search_boards(args.query, catalog("layouts"))
             print(f"{len(matches)} matches. Catalog entries have no key coordinates.")

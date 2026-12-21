@@ -48,6 +48,16 @@ Keep refining the design in the same conversation.
 
 The agent handles color matching, file generation, and validation. It saves a recipe alongside the design so you can ask for another variation later. **Only the design JSON goes into Playground.** Check the fit and lettering there before ordering.
 
+## Artwork delivery
+
+Before generation, YuzuForge summarizes the plan and waits for missing essentials, such as the layout needed for a specific keyboard or the wording of a custom legend. For complex artwork, it explains fine-detail limitations, image generation credits and manual placement. It recommends **Assisted** and uses it when you leave the choice to the agent.
+
+- **Assisted** gives you a JSON with selected caps blank and a ZIP with sized SVGs and a placement guide. For complex motifs the agent can generate a transparent PNG, trace it and prepare a single-color SVG for each ink. Upload each SVG in Playground, then set the color, size and position. [Yuzu image upload guide](https://fkcaps.notion.site/Custom-image-upload-e5e214dc80c047ada20d97d3418eb2de)
+- **Integrated** gives you the finished artwork in the JSON.
+- **Blank** leaves the selected caps empty for your own artwork.
+
+You can use any of these choices for artwork on the board or on spare caps.
+
 ## How much artwork do you want?
 
 > **You** · Give my 81-key board a mountain theme with Bold novelties. Use illustrations without words and put a sunrise on the spacebar.
@@ -84,7 +94,7 @@ For more elaborate artwork, describe how the shapes should move or fit together.
 
 > Draw a sleepy fox curled up across the spacebar. Give it a different pose on Enter. Use only hand-drawn vectors.
 
-Ask for **direct vectors**, **image generation followed by vectorization**, or leave the choice to the agent. For highly polished, complex illustrations, automatic mode uses an available image generator and turns the artwork into printable vector shapes. This can consume additional image generation credits. Without image tools, the agent can draw directly with smooth curves and variable-width strokes. The exported JSON remains self-contained.
+Ask for **direct vectors**, **image generation followed by vectorization**, or leave the choice to the agent. For highly polished, complex illustrations, automatic mode uses an available image generator and turns the artwork into printable vector shapes. This can consume additional image generation credits. Without image tools, the agent can draw directly with smooth curves and variable-width strokes. Integrated delivery includes all the artwork in the JSON.
 
 Your agent can generate related illustrations together on a **sprite sheet** and extract them individually. A detailed scene can still get its own image. For a recolor, the agent can reuse the existing artwork without generating another image.
 

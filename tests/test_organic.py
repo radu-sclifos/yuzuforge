@@ -13,7 +13,7 @@ SKILL = Path(__file__).resolve().parents[1] / ".agents/skills/yuzuforge"
 sys.path.insert(0, str(SKILL / "scripts"))
 from illustration import vector
 from organic import silhouette, stroke
-from trace_art import SpriteSheet, trace_png
+from trace_art import SpriteSheet, trace_ink, trace_png
 import yuzu
 
 
@@ -31,6 +31,25 @@ def png(rows, channels=4, depth=8, filtered=False):
                 + b"\x04" + bytes(20))
     return (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", header)
             + chunk(b"IDAT", zlib.compress(data)) + chunk(b"IEND", b""))
+
+
+class InkTests(unittest.TestCase):
+    def test_alpha_mask_preserves_hole_and_scale(self):
+        transparent = (0, 0, 0, 0)
+        ink = (210, 80, 60, 255)
+        rows = [[ink if 3 <= max(abs(x-10), abs(y-10)) <= 8 else transparent
+                 for x in range(21)] for y in range(21)]
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "ring.png"
+            path.write_bytes(png(rows))
+            layers, removed = trace_ink(path, "PK003", 9.625, 9)
+            self.assertFalse(removed)
+            self.assertEqual(layers[0]["vectDef"].count("M"), 2)
+            self.assertEqual(layers[0]["vectViewbox"], "0 0 1000 1000")
+            self.assertAlmostEqual(layers[0]["vectScale"] * .1905, 9, places=3)
+            path.write_bytes(png([[ink]*10]*10))
+            with self.assertRaisesRegex(ValueError, "Opaque"):
+                trace_ink(path, "PK003", 9.625, 9)
 
 
 class GestureTests(unittest.TestCase):

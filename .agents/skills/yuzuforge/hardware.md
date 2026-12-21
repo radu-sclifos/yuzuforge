@@ -2,7 +2,7 @@
 
 ## Optional brief
 
-Offer the unanswered parts as an editable list in the user's language. Keep the four groups. Adapt the examples and add a one-line explanation just below unfamiliar terms for beginners. Accept any subset or a sentence. Make it clear that blanks are welcome. Never delay a direct generation request for optional answers.
+Offer the unanswered parts as an editable list in the user's language. Keep the four groups. Adapt the examples and add a one-line explanation just below unfamiliar terms for beginners. Accept any subset or a sentence. Leave optional preferences open. Follow the [pre-generation check](SKILL.md#before-starting-generation) for missing essentials.
 
 **Keyboard**
 - Brand and model, size, unusual keys (a photo works too)
@@ -23,6 +23,7 @@ Offer the unanswered parts as an editable list in the user's language. Keep the 
 These are decorative keys with symbols or illustrations.
 - Amount and level of detail
 - Installed in the design or supplied separately for swapping
+- For complex artwork, choose Assisted (place the SVGs yourself), Integrated (finished JSON) or Blank (empty caps).
 
 ## Resolve the board
 
